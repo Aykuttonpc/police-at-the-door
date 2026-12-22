@@ -23,8 +23,9 @@ export function Intro({ file, found, onBack, onStart }: Props) {
     const timer = setInterval(() => setClimb((c) => (c >= 0.98 ? 0.06 : c + 0.004)), 90);
     return () => clearInterval(timer);
   }, [still]);
-  const tall = Math.min(360, Math.max(200, height * 0.34));
+  const tall = Math.min(300, Math.max(130, height * 0.36 - 90));
   return (
+    <View style={s.fill}>
     <ScrollView style={s.fill} contentContainerStyle={s.page} bounces={false}>
       <Pressable accessibilityRole="button" onPress={onBack} style={s.back}><Text maxFontSizeMultiplier={1.3} style={s.backText}>{t('All cases')}</Text></Pressable>
       <View style={s.art} accessible>
@@ -32,23 +33,24 @@ export function Intro({ file, found, onBack, onStart }: Props) {
       </View>
       <Enter from="stamp" delay={120}><Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t(file.title)}</Text></Enter>
       {file.intro.map((line, i) => <Enter key={line} delay={220 + i * 90}><Text maxFontSizeMultiplier={1.4} style={s.body}>{t(line)}</Text></Enter>)}
-      <Enter delay={420} style={s.actions}>
-        <Button onPress={() => onStart(true)}>{t('Unlock the phone')}</Button>
-        <Button kind="plain" onPress={() => onStart(false)}>{t('Play without a timer')}</Button>
-      </Enter>
       <View style={s.album}><Album key={file.id} file={file} found={found} folded /></View>
     </ScrollView>
+    <Enter delay={200} style={s.actions}>
+      <Button kind="plain" onPress={() => onStart(false)}>{t('No timer')}</Button>
+      <Button style={s.fill} onPress={() => onStart(true)}>{t('Unlock the phone')}</Button>
+    </Enter>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
   fill: { flex: 1 },
-  page: { flexGrow: 1, padding: 22, paddingTop: 6, paddingBottom: 28, justifyContent: 'center', maxWidth: 520, width: '100%', alignSelf: 'center' },
-  art: { alignItems: 'center', marginBottom: 14 },
-  title: { fontFamily: F.title, fontSize: 46, lineHeight: 49, color: U.paper },
-  body: { fontSize: 17, lineHeight: 25, color: U.soft, marginTop: 10 },
-  actions: { gap: 10, marginTop: 22 },
+  page: { flexGrow: 1, padding: 22, paddingTop: 2, paddingBottom: 6, justifyContent: 'center', maxWidth: 520, width: '100%', alignSelf: 'center' },
+  art: { alignItems: 'center', marginBottom: 6 },
+  title: { fontFamily: F.title, fontSize: 42, lineHeight: 45, color: U.paper },
+  body: { fontSize: 17, lineHeight: 23, color: U.soft, marginTop: 8 },
+  actions: { flexDirection: 'row', gap: 10, paddingHorizontal: 22, paddingVertical: 10, maxWidth: 520, width: '100%', alignSelf: 'center' },
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   backText: { fontSize: 16, color: U.haze, textDecorationLine: 'underline' },
-  album: { marginTop: 22 },
+  album: { marginTop: 10 },
 });

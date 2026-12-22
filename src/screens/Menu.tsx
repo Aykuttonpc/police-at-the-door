@@ -13,7 +13,9 @@ type Props = { half: Saved | null; onResume: () => void; seen: Record<string, st
 export function Menu({ half, onResume, seen, onCase, onDuel, lang, onLang, sound, onSound }: Props) {
   const still = useStill();
   const siren = useSiren(still);
-  const narrow = useWindowDimensions().width < 360;
+  const { width, height } = useWindowDimensions();
+  const narrow = width < 360;
+  const short = height < 700;
   const paused = half && CASES.find((c) => c.id === half.caseId);
   return (
     <ScrollView style={s.fill} contentContainerStyle={s.page} bounces={false} showsVerticalScrollIndicator={false}>
@@ -30,43 +32,47 @@ export function Menu({ half, onResume, seen, onCase, onDuel, lang, onLang, sound
         </View>
       </View>
       <Enter from="left" style={s.head}>
-        <Text maxFontSizeMultiplier={1.1} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header" style={[s.title, t('Police at the door').length > 14 && s.long]}>{t('Police at the door')}</Text>
-        <Text maxFontSizeMultiplier={1.3} style={s.lead}>{t('Whose phone are you wiping?')}</Text>
+        <Text maxFontSizeMultiplier={1.1} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header" style={[s.title, t('Police at the door').length > 14 && s.long, short && s.low]}>{t('Police at the door')}</Text>
+        {height >= 600 && <Text maxFontSizeMultiplier={1.3} style={s.lead}>{t('Whose phone are you wiping?')}</Text>}
       </Enter>
       <Skyline />
-      <View>
+      <View style={s.building}>
         <Facade />
         <SirenWash {...siren} />
         <View style={s.grid}>
-          {CASES.map((c, i) => {
+          {[0, 2].map((from) => (
+            <View key={from} style={s.row}>
+              {CASES.slice(from, from + 2).map((c, at) => {
+            const i = from + at;
             if (!c.file) return null;
             const all = Object.keys(c.file.endings).length;
             const n = seen[c.id]?.length ?? 0;
-            const note = n === 0 ? t('{n} different endings', { n: all }) : n < all ? moreEndings(all - n) : t('You found all {n} endings', { n: all });
+            const note = n === 0 ? t('{n} different endings', { n: all }) : n < all ? moreEndings(all - n) : t('All found');
             return (
               <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={[t(c.title), t(c.teaser), note].join('. ')} onPress={() => onCase(c.id)} style={({ pressed }) => [s.flat, pressed && s.dim]}>
-                <View style={s.window}><CaseWindow id={c.id} order={i} still={still} /></View>
+                <View style={s.window}><View style={StyleSheet.absoluteFill}><CaseWindow id={c.id} order={i} still={still} /></View></View>
                 <View style={s.sill} />
-                {n < all && <View style={s.tag}><Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.tagText, narrow && s.small]}>{note}</Text></View>}
-                <Text maxFontSizeMultiplier={1.2} numberOfLines={2} style={s.name}>{t(c.title)}</Text>
-                {n > 0 && <View style={s.pieces}><Pieces all={all} found={n} /></View>}
-                {n === all && <Text maxFontSizeMultiplier={1.2} style={s.note}>{note}</Text>}
+                <View style={[s.tag, n === all && s.done]}><Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.tagText, narrow && s.small]}>{note}</Text></View>
+                <Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.name, (narrow || t(c.title).length > 18) && s.small]}>{t(c.title)}</Text>
+                <Pieces all={all} found={n} />
               </Pressable>
             );
           })}
+            </View>
+          ))}
         </View>
       </View>
       <Street {...siren} still={still} />
       <Enter delay={350} style={s.foot}>
         {paused && (
-          <Pressable accessibilityRole="button" onPress={onResume} style={({ pressed }) => [s.action, s.resume, pressed && s.dim]}>
-            <Text maxFontSizeMultiplier={1.3} style={[s.actionText, s.dark]}>{t('Pick up where you left off')}</Text>
-            <Text maxFontSizeMultiplier={1.3} style={[s.actionSub, s.dark]}>{`${t(paused.title)}. ${half.index === null ? t('You were busy deleting things.') : t('You were at the door, explaining yourself.')}`}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${t('Pick up where you left off')}. ${t(paused.title)}. ${half.index === null ? t('You were busy deleting things.') : t('You were at the door, explaining yourself.')}`} onPress={onResume} style={({ pressed }) => [s.action, s.resume, pressed && s.dim]}>
+            <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={[s.actionText, s.half, s.dark]}>{t('Keep playing')}</Text>
+            <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={[s.actionSub, s.dark]}>{t(paused.title)}</Text>
           </Pressable>
         )}
-        <Pressable accessibilityRole="button" onPress={onDuel} style={({ pressed }) => [s.action, s.duel, pressed && s.dim]}>
-          <Text maxFontSizeMultiplier={1.3} style={s.actionText}>{t('Lie to a friend')}</Text>
-          <Text maxFontSizeMultiplier={1.3} style={s.actionSub}>{t('Two players, one phone')}</Text>
+        <Pressable accessibilityRole="button" onPress={onDuel} style={({ pressed }) => [s.action, s.duel, paused && s.wide, pressed && s.dim]}>
+          <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={[s.actionText, paused && s.half, paused && t('Lie to a friend').length > 16 && s.small]}>{t('Lie to a friend')}</Text>
+          <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={[s.actionSub, paused && s.halfSub]}>{t('Two players, one phone')}</Text>
         </Pressable>
       </Enter>
     </ScrollView>
@@ -76,7 +82,7 @@ export function Menu({ half, onResume, seen, onCase, onDuel, lang, onLang, sound
 const s = StyleSheet.create({
   fill: { flex: 1 },
   dim: { opacity: 0.75 },
-  page: { flexGrow: 1, maxWidth: 520, width: '100%', alignSelf: 'center', paddingBottom: 20 },
+  page: { flexGrow: 1, maxWidth: 520, width: '100%', alignSelf: 'center', paddingBottom: 10 },
   bar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: 10 },
   langs: { flexDirection: 'row' },
   item: { minHeight: 44, paddingHorizontal: 10, justifyContent: 'center' },
@@ -85,22 +91,28 @@ const s = StyleSheet.create({
   head: { paddingHorizontal: 20 },
   title: { fontFamily: F.title, fontSize: 62, lineHeight: 64, color: U.paper },
   long: { fontSize: 50, lineHeight: 56 },
+  low: { fontSize: 44, lineHeight: 47 },
   lead: { fontSize: 17, lineHeight: 23, color: U.soft },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 20, paddingTop: 16, justifyContent: 'space-between', rowGap: 14 },
+  building: { flexGrow: 1 },
+  grid: { flexGrow: 1, justifyContent: 'space-evenly', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4, rowGap: 12 },
+  row: { flexGrow: 1, flexDirection: 'row', justifyContent: 'space-between' },
   flat: { width: '47%' },
-  window: { aspectRatio: 160 / 122, borderWidth: 5, borderBottomWidth: 0, borderColor: U.ink, overflow: 'hidden' },
+  // The windows take whatever height the phone has left, so the menu never needs scrolling.
+  window: { flexGrow: 1, minHeight: 60, maxHeight: 250, borderWidth: 5, borderBottomWidth: 0, borderColor: U.ink, overflow: 'hidden' },
   sill: { height: 7, backgroundColor: U.paper, marginHorizontal: -5 },
-  name: { fontFamily: F.head, fontSize: 21, lineHeight: 23, color: U.paper, marginTop: 7 },
+  name: { fontFamily: F.head, fontSize: 20, lineHeight: 23, color: U.paper, marginTop: 4, marginBottom: 3 },
   tag: { position: 'absolute', top: -7, right: -9, backgroundColor: U.lamp, borderRadius: 4, paddingHorizontal: 9, paddingVertical: 3, transform: [{ rotate: '4deg' }] },
   tagText: { fontFamily: F.title, fontSize: 21, lineHeight: 24, color: U.ink },
+  done: { backgroundColor: U.paper },
   small: { fontSize: 17, lineHeight: 21 },
-  pieces: { marginTop: 6 },
-  note: { fontSize: 15, lineHeight: 20, color: U.haze, marginTop: 3 },
-  foot: { gap: 10, paddingHorizontal: 20, paddingTop: 12 },
-  action: { minHeight: 60, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 8, justifyContent: 'center' },
+  foot: { flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 8 },
+  action: { flex: 1, minHeight: 60, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, justifyContent: 'center' },
   resume: { backgroundColor: U.lamp },
   duel: { backgroundColor: U.siren },
   actionText: { fontFamily: F.head, fontSize: 23, lineHeight: 26, color: U.paper },
-  actionSub: { fontSize: 15, lineHeight: 20, color: U.paper },
+  halfSub: { fontSize: 13 },
+  wide: { flex: 1.25 },
+  half: { fontSize: 20, lineHeight: 24 },
+  actionSub: { fontSize: 14, lineHeight: 19, color: U.paper },
   dark: { color: U.ink },
 });

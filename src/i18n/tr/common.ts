@@ -4,7 +4,7 @@ export const TR: Record<string, string> = {
   'The elevator is broken, so they have to climb five floors. Use that time to clean the evidence off your phone. Delete everything and they will know.':
     'Asansör bozuk olduğu için beş katı yürüyerek çıkıyorlar. O sırada telefonundaki delilleri ayıkla. Hepsini silersen de anlarlar.',
   'Unlock the phone': 'Telefonu aç',
-  'Play without a timer': 'Süresiz oyna',
+  'No timer': 'Süresiz',
   'You have seen {n} of {all} endings': '{all} sondan {n} tanesini gördün',
   'Two officers climbing the stairs of the building': 'Polisler apartmanın merdivenini çıkıyor',
 

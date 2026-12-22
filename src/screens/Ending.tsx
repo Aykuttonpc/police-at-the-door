@@ -18,7 +18,8 @@ export function Ending({ file, talk, found, onAgain, onHome, onCase }: Props) {
   const caught = [...new Set(talk.caughtBy)];
   const helped = [...new Set(talk.helpedBy)];
   return (
-    <ScrollView contentContainerStyle={s.page}>
+    <View style={s.fill}>
+    <ScrollView style={s.fill} contentContainerStyle={s.page}>
       <Enter from="pop" style={s.art}><EndingArt of={file.id} id={ending} width={Math.min(width - 32, 488)} /></Enter>
       <Enter from="stamp" delay={260}><Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t(file.endings[ending].title)}</Text></Enter>
       <Enter delay={420}><Text maxFontSizeMultiplier={1.4} style={s.body}>{t(file.endings[ending].body)}</Text></Enter>
@@ -26,11 +27,14 @@ export function Ending({ file, talk, found, onAgain, onHome, onCase }: Props) {
       <ShareBox file={file} ending={ending} talk={talk} seen={found.length} />
       {caught.length > 0 && <Proofs file={file} title={t('What gave you away')} ids={caught} />}
       {helped.length > 0 && <Proofs file={file} title={t('What helped you')} ids={helped} />}
-      <Button onPress={onAgain}>{t('Try it another way')}</Button>
-      <Button kind="plain" onPress={onHome}>{t('Main menu')}</Button>
       <Album file={file} found={found} />
       <Cases file={file} seen={found.length} onOpen={onCase} />
     </ScrollView>
+    <Enter delay={300} style={s.actions}>
+      <Button kind="plain" onPress={onHome}>{t('Main menu')}</Button>
+      <Button style={s.fill} onPress={onAgain}>{t('Try it another way')}</Button>
+    </Enter>
+    </View>
   );
 }
 
@@ -47,6 +51,8 @@ function Proofs({ file, title, ids }: { file: CaseFile; title: string; ids: stri
 
 const s = StyleSheet.create({
   page: { padding: 16, gap: 14, paddingBottom: 36, maxWidth: 520, width: '100%', alignSelf: 'center' },
+  fill: { flex: 1 },
+  actions: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingVertical: 10, maxWidth: 520, width: '100%', alignSelf: 'center' },
   art: { alignItems: 'center', borderRadius: 8, overflow: 'hidden' },
   title: { fontFamily: F.title, fontSize: 43, lineHeight: 47, color: U.paper },
   body: { fontSize: 18, lineHeight: 27, color: U.soft },

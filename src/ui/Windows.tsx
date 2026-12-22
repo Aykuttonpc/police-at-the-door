@@ -127,7 +127,7 @@ export function CaseWindow({ id, order, still }: { id: string; order: number; st
     hide.start();
     return () => { light.stop(); hide.stop(); };
   }, [still]);
-  const svg = { width: '100%', height: '100%', viewBox: '0 0 160 130', preserveAspectRatio: 'xMidYMid slice' } as const;
+  const svg = { width: '100%', height: '100%', viewBox: '0 0 160 130', preserveAspectRatio: 'xMidYMin slice' } as const;
   return (
     <>
       <Svg {...svg}><Room id={id} /></Svg>

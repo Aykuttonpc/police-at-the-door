@@ -62,7 +62,7 @@ export function Interrogation({ file, phone, novice, from, onProgress, onLeave, 
     scroll.current?.scrollTo({ y: 0, animated: false });
   };
 
-  const sceneWidth = Math.min(width - 32, 488, height * 0.5);
+  const sceneWidth = Math.min(width - 32, 488, height * 0.42);
   return (
     <View style={s.fill}>
       <View style={s.top}>
@@ -75,8 +75,8 @@ export function Interrogation({ file, phone, novice, from, onProgress, onLeave, 
         </View>
         <LeaveButton onPress={() => { buzz('tap'); setAsking(true); }} />
       </View>
-      <ScrollView ref={scroll} contentContainerStyle={s.page} indicatorStyle="white" onContentSizeChange={() => scroll.current?.flashScrollIndicators?.()}>
-        <Animated.View style={[s.scene, jolt.shake]}><Scene flat={<DoorScene of={file.id} mood={mood} width={sceneWidth} />}>{(ready) => <DoorScene3D of={file.id} mood={mood} height={Math.max(160, height * 0.27)} still={still} onReady={ready} />}</Scene><Animated.View style={[StyleSheet.absoluteFill, s.glow, jolt.glow]} /></Animated.View>
+      <ScrollView ref={scroll} style={s.fill} contentContainerStyle={s.page} indicatorStyle="white" onContentSizeChange={() => scroll.current?.flashScrollIndicators?.()}>
+        <Animated.View style={[s.scene, jolt.shake]}><Scene flat={<DoorScene of={file.id} mood={mood} width={sceneWidth} />}>{(ready) => <DoorScene3D of={file.id} mood={mood} height={Math.max(110, height * 0.42 - 130)} still={still} onReady={ready} />}</Scene><Animated.View style={[StyleSheet.absoluteFill, s.glow, jolt.glow]} /></Animated.View>
         {novice && index === 0 && !given && (
           <Text maxFontSizeMultiplier={1.3} style={s.tip}>{t('If suspicion passes the white line, you’re going to the station. Keep your story in line with what’s still on the phone.')}</Text>
         )}
@@ -98,7 +98,6 @@ export function Interrogation({ file, phone, novice, from, onProgress, onLeave, 
                 {given.verdict.delta > 8 ? t('She trusts you less.') : given.verdict.delta > 0 ? t('She’s a little suspicious.') : t('She believes you a little more.')}
               </Text>
             )}
-            <Button onPress={collapsed ? () => onEnd(talk) : next}>{t('Continue')}</Button>
           </>
         ) : (
           question.options(phone, opened.talk).map((o, i) => (
@@ -108,6 +107,7 @@ export function Interrogation({ file, phone, novice, from, onProgress, onLeave, 
           ))
         )}
       </ScrollView>
+      {(given || collapsed) && <View style={s.next}><Button onPress={collapsed ? () => onEnd(talk) : next}>{t('Continue')}</Button></View>}
       {asking && <LeaveAsk onStay={() => setAsking(false)} onLeave={onLeave} />}
     </View>
   );
@@ -123,7 +123,8 @@ const s = StyleSheet.create({
   track: { flex: 1, height: 12, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' },
   level: { height: 12 },
   limit: { position: 'absolute', top: 0, bottom: 0, width: 2, backgroundColor: U.paper },
-  page: { padding: 16, paddingTop: 2, gap: 10, paddingBottom: 16, maxWidth: 520, width: '100%', alignSelf: 'center' },
+  page: { padding: 16, paddingTop: 2, gap: 8, paddingBottom: 8, maxWidth: 520, width: '100%', alignSelf: 'center' },
+  next: { paddingHorizontal: 16, paddingVertical: 10, maxWidth: 520, width: '100%', alignSelf: 'center' },
   scene: { alignItems: 'center', borderRadius: 8, overflow: 'hidden', backgroundColor: U.edge },
   say: { backgroundColor: U.paper, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, gap: 4 },
   name: { fontFamily: F.head, fontSize: 18, color: U.wall },

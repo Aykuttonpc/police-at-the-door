@@ -2,6 +2,7 @@
 export const ALBUM_TR: Record<string, string> = {
   // Album
   'Your endings': 'Son albümü',
+  'All found': 'Hepsi bulundu',
   '{n} different endings': '{n} farklı son',
   '1 other ending': '1 farklı son daha',
   '{n} other endings': '{n} farklı son daha',
