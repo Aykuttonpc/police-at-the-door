@@ -1,7 +1,7 @@
 import { Press as Pressable } from './motion';
 import { useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { HINTS } from '../cases/ipuclari';
+import { HINTS } from '../cases/hints';
 import type { CaseFile } from '../game/types';
 import { t } from '../i18n';
 import { EndingArt } from './Art';
@@ -21,8 +21,8 @@ export function Album({ file, found, folded = false }: { file: CaseFile; found: 
   const cell = Math.floor((width - 2 * PAD - GAP) / 2);
   return (
     <View style={s.box} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-      <Text maxFontSizeMultiplier={1.3} accessibilityRole="header" style={s.head}>{t('Son albümü')}</Text>
-      <Text maxFontSizeMultiplier={1.3} style={s.count}>{t('{all} sondan {n} tanesini gördün', { all: order.length, n: found.length })}</Text>
+      <Text maxFontSizeMultiplier={1.3} accessibilityRole="header" style={s.head}>{t('Your endings')}</Text>
+      <Text maxFontSizeMultiplier={1.3} style={s.count}>{t('You have seen {n} of {all} endings', { all: order.length, n: found.length })}</Text>
       {open && cell > 0 && (
         <View style={s.grid}>
           {order.map((id) => found.includes(id) ? (
@@ -32,13 +32,13 @@ export function Album({ file, found, folded = false }: { file: CaseFile; found: 
             </Pressable>
           ) : (
             <View key={id} accessible style={[s.cell, s.hidden, { width: cell }]}>
-              <Text maxFontSizeMultiplier={1.2} style={s.unseen}>{t('Henüz görmedin')}</Text>
+              <Text maxFontSizeMultiplier={1.2} style={s.unseen}>{t('Not seen yet')}</Text>
               <Text maxFontSizeMultiplier={1.3} style={s.hint}>{t(HINTS[file.id]?.[id] ?? '')}</Text>
             </View>
           ))}
         </View>
       )}
-      {folded && <Button kind="plain" onPress={() => setOpen(!open)}>{open ? t('Albümü kapat') : t('İpuçlarını göster')}</Button>}
+      {folded && <Button kind="plain" onPress={() => setOpen(!open)}>{open ? t('Hide endings') : t('Show me some hints')}</Button>}
       <Modal visible={shown !== null} transparent animationType="fade" onRequestClose={() => setShown(null)}>
         <View style={s.veil}>
           {shown && (
@@ -48,7 +48,7 @@ export function Album({ file, found, folded = false }: { file: CaseFile; found: 
                 <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t(file.endings[shown].title)}</Text>
                 <Text maxFontSizeMultiplier={1.4} style={s.body}>{t(file.endings[shown].body)}</Text>
               </ScrollView>
-              <View style={s.foot}><Button onPress={() => setShown(null)}>{t('Kapat')}</Button></View>
+              <View style={s.foot}><Button onPress={() => setShown(null)}>{t('Close')}</Button></View>
             </View>
           )}
         </View>

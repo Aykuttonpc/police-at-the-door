@@ -67,7 +67,7 @@ export const BANK = 'bank';
 
 /** What a thing on the phone is called in the folder and in the report. */
 export function itemOf(c: CaseFile, id: string): { title: string; text: string } {
-  if (id === BANK) return { title: 'Banka', text: c.balance };
+  if (id === BANK) return { title: 'Bank', text: c.balance };
   for (const x of c.threads) {
     const m = x.messages.find((y) => y.id === id);
     if (m) return { title: x.name, text: m.text };

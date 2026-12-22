@@ -1,20 +1,20 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import { AppState } from 'react-native';
-import adim from '../../assets/sounds/adim.m4a';
-import dokun from '../../assets/sounds/dokun.m4a';
-import giris from '../../assets/sounds/muzik_giris.wav';
-import ikna from '../../assets/sounds/ikna.m4a';
-import mesaj from '../../assets/sounds/mesaj.m4a';
-import sil from '../../assets/sounds/sil.m4a';
-import son_iyi from '../../assets/sounds/son_iyi.m4a';
-import son_kotu from '../../assets/sounds/son_kotu.m4a';
-import sorgu from '../../assets/sounds/muzik_sorgu.wav';
-import supheli from '../../assets/sounds/supheli.m4a';
-import telefon from '../../assets/sounds/muzik_telefon.wav';
-import zil from '../../assets/sounds/zil.m4a';
+import step from '../../assets/sounds/step.m4a';
+import tap from '../../assets/sounds/tap.m4a';
+import menu from '../../assets/sounds/music_menu.wav';
+import convinced from '../../assets/sounds/convinced.m4a';
+import message from '../../assets/sounds/message.m4a';
+import erase from '../../assets/sounds/erase.m4a';
+import ending_good from '../../assets/sounds/ending_good.m4a';
+import ending_bad from '../../assets/sounds/ending_bad.m4a';
+import interrogation from '../../assets/sounds/music_interrogation.wav';
+import suspicious from '../../assets/sounds/suspicious.m4a';
+import phone from '../../assets/sounds/music_phone.wav';
+import doorbell from '../../assets/sounds/doorbell.m4a';
 
-const EFFECTS = { adim, dokun, ikna, mesaj, sil, son_iyi, son_kotu, supheli, zil };
-const MUSIC = { giris, telefon, sorgu };
+const EFFECTS = { step, tap, convinced, message, erase, ending_good, ending_bad, suspicious, doorbell };
+const MUSIC = { menu, phone, interrogation };
 export type Effect = keyof typeof EFFECTS;
 export type Track = keyof typeof MUSIC;
 
@@ -44,7 +44,7 @@ export function play(name: Effect) {
   if (!on || !started) return;
   quietly(() => {
     const p = player(EFFECTS[name]);
-    p.volume = name === 'adim' ? 0.7 : 1;
+    p.volume = name === 'step' ? 0.7 : 1;
     if (!p.currentTime) { p.play(); return; }
     // Rewinding is asynchronous; playing before it lands leaves a finished effect silent.
     p.seekTo(0).then(() => { if (on) p.play(); }).catch(() => {});

@@ -23,7 +23,7 @@ export async function shareImage(svg: Svg | null, text: string): Promise<boolean
     if (!svg) throw new Error('no card');
     // Loaded late: an app built before this module was added would otherwise fail to start.
     const { shareAsync } = await import('expo-sharing');
-    const file = new File(Paths.cache, 'polis-kapida.png');
+    const file = new File(Paths.cache, 'police-at-the-door.png');
     file.create({ overwrite: true });
     file.write(await png(svg), { encoding: 'base64' });
     await shareAsync(file.uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: text });

@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { CASES } from '../cases/index.ts';
-import { HINTS } from '../cases/ipuclari.ts';
+import { HINTS } from '../cases/hints.ts';
 import type { CaseFile } from '../game/types.ts';
-import { ALBUM_EN } from './album.ts';
-import { DUEL_EN } from './duel.ts';
-import { EN } from './en.ts';
 import { setLang, span, t, when } from './index.ts';
+import { ALBUM_TR } from './tr/album.ts';
+import { TR } from './tr/common.ts';
+import { DUEL_TR } from './tr/duel.ts';
 
 const root = new URL('../', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8');
@@ -17,7 +17,7 @@ function story(c: CaseFile) {
   const out = new Set<string>();
   const add = (...s: string[]) => s.forEach((x) => out.add(x));
   add(...c.intro, c.owner, c.balance, c.arrival.at, c.arrival.waiting, c.arrival.delay, c.arrival.late);
-  c.threads.forEach((x) => { add(x.name, x.sub); x.messages.forEach((m) => { add(m.text); if (m.from !== 'ben') add(m.from); }); });
+  c.threads.forEach((x) => { add(x.name, x.sub); x.messages.forEach((m) => { add(m.text); if (m.from !== 'me') add(m.from); }); });
   c.photos.forEach((x) => add(x.title, x.detail));
   c.notes.forEach((x) => add(x.title, x.body));
   c.voices.forEach((x) => add(x.from, x.text));
@@ -43,50 +43,59 @@ function shared() {
   return out;
 }
 
-const stories = CASES.flatMap((c) => (c.file && c.en ? [{ file: c.file, en: c.en }] : []));
-const dictionaries = [EN, ALBUM_EN, DUEL_EN, ...stories.map((x) => x.en)];
+const stories = CASES.flatMap((c) => (c.file && c.tr ? [{ file: c.file, tr: c.tr }] : []));
+const dictionaries = [TR, ALBUM_TR, DUEL_TR, ...stories.map((x) => x.tr)];
 
-test('her cümlenin İngilizcesi var, fazlası yok', () => {
+test('every sentence has its Turkish, and no Turkish is left over', () => {
   const all = shared();
-  for (const c of CASES) if (c.file && !c.en) story(c.file).forEach((x) => all.add(x));
+  for (const c of CASES) if (c.file && !c.tr) story(c.file).forEach((x) => all.add(x));
   Object.values(HINTS).forEach((x) => Object.values(x).forEach((s) => all.add(s)));
-  assert.deepEqual([...all].filter((s) => !(s in EN) && !(s in ALBUM_EN) && !(s in DUEL_EN)), []);
-  assert.deepEqual([...Object.keys(EN), ...Object.keys(ALBUM_EN), ...Object.keys(DUEL_EN)].filter((s) => !all.has(s)), []);
-  assert.deepEqual(Object.keys(ALBUM_EN).filter((s) => s in EN), []);
-  assert.deepEqual(Object.keys(DUEL_EN).filter((s) => s in EN || s in ALBUM_EN), []);
-  for (const { file, en } of stories) {
+  assert.deepEqual([...all].filter((s) => !(s in TR) && !(s in ALBUM_TR) && !(s in DUEL_TR)), []);
+  assert.deepEqual([...Object.keys(TR), ...Object.keys(ALBUM_TR), ...Object.keys(DUEL_TR)].filter((s) => !all.has(s)), []);
+  assert.deepEqual(Object.keys(ALBUM_TR).filter((s) => s in TR), []);
+  assert.deepEqual(Object.keys(DUEL_TR).filter((s) => s in TR || s in ALBUM_TR), []);
+  for (const { file, tr } of stories) {
     const own = story(file);
-    assert.deepEqual([...own].filter((s) => !(s in en) && !(s in EN)), [], file.id);
-    assert.deepEqual(Object.keys(en).filter((s) => !own.has(s)), [], file.id);
+    assert.deepEqual([...own].filter((s) => !(s in tr)), [], file.id);
+    assert.deepEqual(Object.keys(tr).filter((s) => !own.has(s)), [], file.id);
   }
 });
 
-test('her sonun ipucu ve ipucunun İngilizcesi var', () => {
+test('every ending has a hint, and every hint its Turkish', () => {
   for (const { id, file } of CASES) {
     if (!file) continue;
     assert.deepEqual(Object.keys(HINTS[id]).sort(), Object.keys(file.endings).sort(), id);
-    for (const hint of Object.values(HINTS[id])) assert.ok(ALBUM_EN[hint], hint);
+    for (const hint of Object.values(HINTS[id])) assert.ok(ALBUM_TR[hint], hint);
   }
 });
 
-test('yer tutucular iki dilde aynı', () => {
+test('placeholders match in both languages', () => {
   const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
-  for (const [tr, en] of dictionaries.flatMap((d) => Object.entries(d))) assert.equal(holes(en), holes(tr), tr);
+  for (const [en, tr] of dictionaries.flatMap((d) => Object.entries(d))) assert.equal(holes(tr), holes(en), en);
 });
 
-test('tarih, saat ve para biçimi', () => {
-  setLang('en');
-  assert.equal(when('Pzt 09.12'), 'Mon 9:12 AM');
-  assert.equal(when('14 Eyl'), 'Sep 14');
-  assert.equal(when('18.40'), '6:40 PM');
-  assert.equal(span('4.05'), '4:05');
-  assert.equal(t('+84.000'), '+$8,400');
-  assert.equal(t('Polis {n}. katta', { n: 3 }), 'Police on floor 3');
+test('dates, times and money', () => {
   setLang('tr');
-  assert.equal(t('Polis {n}. katta', { n: 3 }), 'Polis 3. katta');
+  assert.equal(when('Mon 09:12'), 'Pzt 09.12');
+  assert.equal(when('Sep 14'), '14 Eyl');
+  assert.equal(when('Yesterday 13:20'), 'Dün 13.20');
+  assert.equal(when('18:40'), '18.40');
+  assert.equal(span('4:05'), '4.05');
+  assert.equal(t('+$8,400'), '+84.000');
+  assert.equal(t('Police on floor {n}', { n: 3 }), 'Polis 3. katta');
+  setLang('en');
+  assert.equal(when('Mon 09:12'), 'Mon 9:12 AM');
+  assert.equal(when('Sep 14'), 'Sep 14');
+  assert.equal(when('18:40'), '6:40 PM');
+  assert.equal(span('4:05'), '4:05');
+  assert.equal(t('Police on floor {n}', { n: 3 }), 'Police on floor 3');
 });
 
-test('İngilizcede Türkçe harf, ad ve para birimi kalmaz', () => {
-  for (const [tr, en] of dictionaries.flatMap((d) => Object.entries(d)))
-    assert.doesNotMatch(en, /[çğıöşüÇĞİÖŞÜ]|\b(Kemal|Hikmet|Nurten|Cemil|Sevgi|Selma|Huzur|Gebze|lira|TL)\b/, tr);
+const TURKISH_NAMES = 'Kemal|Hikmet|Nurten|Cemil|Sevgi|Selma|Huzur|Gebze|Onur|Derya|Volkan|Nedim|Ferdi|Perihan|Tuncay|Serap|Tolga|Cenk|Elif|Orhan|Nermin|Dursun|Bayram|Tuna|Mavi|kilos?|km|Tarık|Tarik|Necati|Berrin|Efe|Rahmi|Zehra|Fikret|Suna|Bey|Usta';
+test('no Turkish letter, name or currency in the English', () => {
+  const trace = new RegExp(`[çğıöşüâîÇĞİÖŞÜ']|\\b(${TURKISH_NAMES}|lira|TL)\\b`);
+  for (const [en, tr] of dictionaries.flatMap((d) => Object.entries(d))) {
+    assert.doesNotMatch(en, trace);
+    assert.doesNotMatch(tr, /'/);
+  }
 });

@@ -2,40 +2,40 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { answer, deletable, has, liveDue, newPhone, newTalk } from '../game/engine.ts';
 import type { CaseFile, PhoneState } from '../game/types.ts';
-import { araba } from './araba.ts';
-import { asansor } from './asansor.ts';
-import { dugun } from './dugun.ts';
-import { ofis } from './ofis.ts';
+import { car } from './car.ts';
+import { elevator } from './elevator.ts';
+import { wedding } from './wedding.ts';
+import { office } from './office.ts';
 import { outcomes, phone } from './play.ts';
 
 type Plan = { file: CaseFile; hard: string; free: string[]; runs: PhoneState[] };
 const without = (list: string[], ...ids: string[]) => list.filter((x) => !ids.includes(x));
 
-const A = ['r2', 'k1', 'n_bahane', 'c1', 'v_rifat', 'p_selfie', 'p_fatura', 'x1', 'x2', 'x3', 'x4', 's4'];
-const D = ['v2', 'k1', 'k2', 'd4', 'n_bahane', 'v4', 's_volkan', 'p_kugu', 'p_fis', 'v6', 'f7', 'o4'];
-const DK = [...D, 'd1', 'd2', 'd3', 'd5', 'p_cikolata', 'n_hesap'];
-const R = ['c2', 's3', 'n_bahane', 'n_soru', 'n_tur', 'v_guvenlik', 'p_direksiyon', 'p_kamera', 'u4', 'u5', 'l4', 'l5'];
+const A = ['r2', 'k1', 'n_excuses', 'c1', 'v_randy', 'p_selfie', 'p_invoice', 'x1', 'x2', 'x3', 'x4', 's4'];
+const D = ['v2', 'k1', 'k2', 'd4', 'n_excuses', 'v4', 'v_vince', 'p_swan', 'p_invoice', 'v6', 'f7', 'o4'];
+const DK = [...D, 'd1', 'd2', 'd3', 'd5', 'p_chocolate', 'n_numbers'];
+const R = ['c2', 's3', 'n_excuses', 'n_timing', 'n_lap', 'v_dale', 'p_wheel', 'p_doorbell', 'u4', 'u5', 'l4', 'l5'];
 const RK = [...R, 'k1', 'k2', 'k3', 'k4', 'k5', 'm4'];
-const O = ['e1', 'e2', 'k1', 'p_kupa', 'p_pusula', 'n_tablo', 'n_konusma', 'v_efe', 'k2', 'f2', 'm6', 'h7'];
-const OQ = [...O, 'h4', 'n_liste'];
+const O = ['e1', 'e2', 'k1', 'p_mug', 'p_ballots', 'n_math', 'n_speech', 'v_kyle', 'k2', 'f2', 'm6', 'h7'];
+const OQ = [...O, 'h4', 'n_ghosts'];
 
 const PLANS: Plan[] = [
-  { file: asansor, hard: 'hikmet', free: ['yirttin', 'bacanak', 'ortak', 'hikmet', 'iade'], runs: [
-    phone(A, null, true), phone([...A, 'fav_sevgi'], 'sevgi', true), phone([...A, 'fav_rifat'], 'rifat', true), phone(A, 'grup', true),
-    phone(without(A, 'x1', 'x2', 'x3', 'x4'), 'cemil', true), phone(without(A, 'x1', 'x2', 'x3', 'x4'), 'grup'), phone(without(A, 'v_rifat'), null, true),
+  { file: elevator, hard: 'howard', free: ['got_away', 'brother_in_law', 'shared', 'howard', 'returned'], runs: [
+    phone(A, null, true), phone([...A, 'fav_sandra'], 'sandra', true), phone([...A, 'fav_randy'], 'randy', true), phone(A, 'group', true),
+    phone(without(A, 'x1', 'x2', 'x3', 'x4'), 'carl', true), phone(without(A, 'x1', 'x2', 'x3', 'x4'), 'group'), phone(without(A, 'v_randy'), null, true),
   ] },
-  { file: dugun, hard: 'ferdi', free: ['yirttin', 'sagdic', 'ortak', 'ferdi', 'balayi'], runs: [
-    phone(DK, null, true), phone([...DK, 'fav_derya'], 'derya', true), phone([...DK, 'fav_volkan'], 'volkan', true), phone(DK, 'grup', true),
-    phone(without(DK, 's_volkan'), null, true), phone([...D, 'fav_nedim'], 'nedim', true), phone(D, 'grup'),
+  { file: wedding, hard: 'freddy', free: ['got_away', 'best_man', 'shared', 'freddy', 'honeymoon'], runs: [
+    phone(DK, null, true), phone([...DK, 'fav_dana'], 'dana', true), phone([...DK, 'fav_vince'], 'vince', true), phone(DK, 'group', true),
+    phone(without(DK, 'v_vince'), null, true), phone([...D, 'fav_ned'], 'ned', true), phone(D, 'group'),
   ] },
-  { file: araba, hard: 'sigorta', free: ['yirttin', 'cenk', 'eser', 'sigorta', 'yonetici'], runs: [
-    phone(RK, null, true), phone([...RK, 'fav_kayinvalide'], 'kayinvalide', true), phone([...RK, 'fav_cenk'], 'cenk', true), phone([...RK, 'v_cenk'], null, true),
-    phone([...RK, 'fav_grup'], 'grup', true), phone([...R, 'fav_usta'], 'usta', true), phone([...R, 'fav_usta'], 'usta'), phone([...R, 'u3'], null, true),
+  { file: car, hard: 'insurance', free: ['got_away', 'travis', 'artwork', 'insurance', 'president'], runs: [
+    phone(RK, null, true), phone([...RK, 'fav_mother_in_law'], 'mother_in_law', true), phone([...RK, 'fav_travis'], 'travis', true), phone([...RK, 'v_travis'], null, true),
+    phone([...RK, 'fav_group'], 'group', true), phone([...R, 'fav_gus'], 'gus', true), phone([...R, 'fav_gus'], 'gus'), phone([...R, 'u3'], null, true),
   ] },
-  { file: ofis, hard: 'berrin', free: ['yirttin', 'ortak', 'yazici', 'berrin', 'hayalet'], runs: [
-    phone([...OQ, 'r3', 'n_mektup'], null, true), phone([...OQ, 'r3', 'fav_rahmi'], 'rahmi', true), phone([...OQ, 'p_yazici', 'e5', 'fav_berrin'], 'berrin', true),
-    phone([...OQ, 'p_yazici', 'e5', 'n_mektup'], null, true), phone([...OQ, 'p_otopark', 'n_mektup', 'fav_grup'], 'grup', true), phone([...OQ, 'p_otopark'], null, true),
-    phone([...O, 'r3', 'fav_efe'], 'efe', true), phone([...O, 'p_otopark', 'fav_grup'], 'grup'),
+  { file: office, hard: 'diane', free: ['got_away', 'shared', 'paige', 'diane', 'ghost'], runs: [
+    phone([...OQ, 'r3', 'n_letter'], null, true), phone([...OQ, 'r3', 'fav_earl'], 'earl', true), phone([...OQ, 'p_cubicle', 'e5', 'fav_diane'], 'diane', true),
+    phone([...OQ, 'p_cubicle', 'e5', 'n_letter'], null, true), phone([...OQ, 'p_parking', 'n_letter', 'fav_group'], 'group', true), phone([...OQ, 'p_parking'], null, true),
+    phone([...O, 'r3', 'fav_kyle'], 'kyle', true), phone([...O, 'p_parking', 'fav_group'], 'group'),
   ] },
 ];
 
@@ -54,7 +54,7 @@ const share = (plan: Plan, p: PhoneState) => {
 for (const plan of PLANS) {
   const c = plan.file;
 
-  test(`${c.id}: canlı mesajlar eksiksiz`, () => {
+  test(`${c.id}: live texts are complete`, () => {
     assert.equal(c.live.length, 3);
     for (const x of c.live) {
       assert.ok(c.threads.some((th) => th.id === x.thread), x.id);
@@ -62,7 +62,7 @@ for (const plan of PLANS) {
       for (const id of [x.id, ...x.answers.map((a) => a.id)]) {
         assert.ok(id.startsWith('new_') && c.evidence[id], id);
         assert.ok(deletable(c).includes(id), id);
-        assert.ok(!has(newPhone(), id), `${id} gelmeden görünüyor`);
+        assert.ok(!has(newPhone(), id), `${id} shows before it arrives`);
       }
       for (const r of [...(x.reads ?? []), ...x.answers.flatMap((a) => a.reads)]) {
         const q = c.questions.find((y) => y.id === r.question);
@@ -72,7 +72,7 @@ for (const plan of PLANS) {
     }
   });
 
-  test(`${c.id}: verilen cevap sorguyu değiştirir, silinince etkisi kalmaz`, () => {
+  test(`${c.id}: a reply changes the questioning, deleting it undoes that`, () => {
     for (const x of c.live)
       for (const a of x.answers) {
         let changed = 0;
@@ -90,29 +90,29 @@ for (const plan of PLANS) {
       }
   });
 
-  test(`${c.id}: denge canlı mesajlarla da korunur`, () => {
+  test(`${c.id}: balance holds with live texts too`, () => {
     const ids = without(deletable(c), ...c.live.flatMap((x) => [x.id, ...x.answers.map((a) => a.id)]));
     for (const live of states(c)) {
       const name = JSON.stringify(live);
       const lazy = share(plan, { ...newPhone(), live });
       assert.equal(lazy.free - lazy.hard, 0, name);
-      assert.ok(lazy.hard < 0.06 && lazy.count.itiraf, name);
+      assert.ok(lazy.hard < 0.06 && lazy.count.confession, name);
       for (const f of [null, ...Object.keys(c.favors)]) {
         const wiped = share(plan, { ...phone([...ids, `fav_${f}`], f, true), live });
-        assert.ok(wiped.free < 0.05 && wiped.count.itiraf, `hepsini silen ${f} ${name}: ${wiped.free}`);
+        assert.ok(wiped.free < 0.05 && wiped.count.confession, `wiped everything ${f} ${name}: ${wiped.free}`);
       }
       plan.runs.forEach((run, i) => {
         const right = share(plan, { ...run, live });
-        assert.ok(right.free > 0.1 && right.free < 0.8, `doğru telefon ${i} ${name}: ${right.free}`);
+        assert.ok(right.free > 0.1 && right.free < 0.8, `right phone ${i} ${name}: ${right.free}`);
       });
     }
   });
 }
 
-test('mesajlar sırayla gelir, hızlı silen erken alır', () => {
-  assert.equal(liveDue(asansor, newPhone(), 0), undefined);
-  assert.equal(liveDue(asansor, newPhone(), 45), asansor.live[0]);
-  assert.equal(liveDue(asansor, phone(['g1', 'g2', 'g3', 'g4']), 0), asansor.live[0]);
-  assert.equal(liveDue(asansor, { ...newPhone(), live: { [asansor.live[0].id]: null } }, 60), undefined);
-  assert.equal(liveDue(asansor, { ...newPhone(), live: all(asansor, null) }, 999), undefined);
+test('texts arrive in order, fast deleters get them early', () => {
+  assert.equal(liveDue(elevator, newPhone(), 0), undefined);
+  assert.equal(liveDue(elevator, newPhone(), 45), elevator.live[0]);
+  assert.equal(liveDue(elevator, phone(['g1', 'g2', 'g3', 'g4']), 0), elevator.live[0]);
+  assert.equal(liveDue(elevator, { ...newPhone(), live: { [elevator.live[0].id]: null } }, 60), undefined);
+  assert.equal(liveDue(elevator, { ...newPhone(), live: all(elevator, null) }, 999), undefined);
 });

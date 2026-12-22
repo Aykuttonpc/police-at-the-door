@@ -17,11 +17,11 @@ build:
           export PATH="$PATH:$HOME/.maestro/bin"
           maestro test .maestro/launch.yaml > proof/maestro.txt 2>&1 || echo 'TAP TEST FAILED'; tail -60 proof/maestro.txt
           xcrun simctl io booted screenshot proof/last.png || true
-          PID=$(pgrep -f 'PolisKapda.app/PolisKapda' | head -1)
+          PID=$(pgrep -f 'PoliceattheDoor.app/PoliceattheDoor' | head -1)
           echo "PID=$PID"
           [ -n "$PID" ] && sample "$PID" 3 -file proof/sample.txt > /dev/null 2>&1 || true
-          xcrun simctl spawn booted log show --last 3m --style compact --predicate 'process == "PolisKapda"' > proof/log.txt 2>&1 || true
-          find ~/Library/Logs/DiagnosticReports -name 'PolisKapda*' -exec cp {} proof/ \; || true
+          xcrun simctl spawn booted log show --last 3m --style compact --predicate 'process == "PoliceattheDoor"' > proof/log.txt 2>&1 || true
+          find ~/Library/Logs/DiagnosticReports -name 'PoliceattheDoor*' -exec cp {} proof/ \; || true
           echo '--- console'; tail -c 6000 proof/console.txt
           echo '--- js/errors'; grep -iE 'error|exception|fatal|javascript|splash' proof/log.txt | head -60 || true
           echo '--- sound'; grep -iE 'timeControlStatus=|setCategory|AVAudioSession' proof/log.txt | cut -c1-260 | awk 'NR<=40' || true

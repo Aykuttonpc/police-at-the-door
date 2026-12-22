@@ -26,15 +26,15 @@ export function Intro({ file, found, onBack, onStart }: Props) {
   const tall = Math.min(360, Math.max(200, height * 0.34));
   return (
     <ScrollView style={s.fill} contentContainerStyle={s.page} bounces={false}>
-      <Pressable accessibilityRole="button" onPress={onBack} style={s.back}><Text maxFontSizeMultiplier={1.3} style={s.backText}>{t('Tüm vakalar')}</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={onBack} style={s.back}><Text maxFontSizeMultiplier={1.3} style={s.backText}>{t('All cases')}</Text></Pressable>
       <View style={s.art} accessible>
         {Arrival ? <Arrival progress={climb} height={tall} /> : <Scene flat={<Building progress={climb} height={tall} />}>{(ready) => <ClimbScene progress={climb} height={tall} still={still} onReady={ready} />}</Scene>}
       </View>
       <Enter from="stamp" delay={120}><Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t(file.title)}</Text></Enter>
       {file.intro.map((line, i) => <Enter key={line} delay={220 + i * 90}><Text maxFontSizeMultiplier={1.4} style={s.body}>{t(line)}</Text></Enter>)}
       <Enter delay={420} style={s.actions}>
-        <Button onPress={() => onStart(true)}>{t('Telefonu aç')}</Button>
-        <Button kind="plain" onPress={() => onStart(false)}>{t('Süresiz oyna')}</Button>
+        <Button onPress={() => onStart(true)}>{t('Unlock the phone')}</Button>
+        <Button kind="plain" onPress={() => onStart(false)}>{t('Play without a timer')}</Button>
       </Enter>
       <View style={s.album}><Album key={file.id} file={file} found={found} folded /></View>
     </ScrollView>

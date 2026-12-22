@@ -13,9 +13,9 @@ export class Crash extends Component<{ children: ReactNode }, { error: Error | n
     if (!error) return this.props.children;
     return (
       <ScrollView style={s.root} contentContainerStyle={s.page}>
-        <Text maxFontSizeMultiplier={1.4} style={s.title}>{t('Bir şey ters gitti. Bu ekranın görüntüsünü gönder.')}</Text>
+        <Text maxFontSizeMultiplier={1.4} style={s.title}>{t('Something went wrong. Please send a screenshot of this screen.')}</Text>
         <Text selectable maxFontSizeMultiplier={1.4} style={s.detail}>{`${error.name}: ${error.message}\n${(error.stack ?? '').slice(0, 900)}`}</Text>
-        <Button onPress={() => this.setState({ error: null })}>{t('Yeniden dene')}</Button>
+        <Button onPress={() => this.setState({ error: null })}>{t('Try again')}</Button>
       </ScrollView>
     );
   }

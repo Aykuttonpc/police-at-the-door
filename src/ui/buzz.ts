@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { play, type Effect } from './sound';
 
 type Kind = 'tap' | 'delete' | 'door' | 'bad' | 'good' | 'message' | 'hurry';
-const SOUND: Record<Kind, Effect> = { tap: 'dokun', delete: 'sil', door: 'zil', bad: 'supheli', good: 'ikna', message: 'mesaj', hurry: 'supheli' };
+const SOUND: Record<Kind, Effect> = { tap: 'tap', delete: 'erase', door: 'doorbell', bad: 'suspicious', good: 'convinced', message: 'message', hurry: 'suspicious' };
 
 export function buzz(kind: Kind) {
   play(SOUND[kind]);

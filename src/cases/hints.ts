@@ -1,0 +1,43 @@
+/** Where to look for each ending. A hint names a clue, never the winning answers. */
+export const HINTS: Record<string, Record<string, string>> = {
+  elevator: {
+    got_away: 'Pick one story and get your phone to back it up. Leave everybody else out of it.',
+    arrested: 'You put it in writing to Randy. Go ahead, forget to delete it.',
+    brother_in_law: 'Randy has been charging the neighbors to sit in that chair. He owes you a favor.',
+    shared: 'Take another look at the name on the box. Maybe it was never your chair.',
+    returned: 'The chair is still under its 90-day guarantee. The elevator part is just sitting on a shelf.',
+    howard: 'Somebody got to that fund before you did. The ledger knows. So does Carl. Don’t delete either one.',
+    both: 'Your blackmailer has bad knees. Give up his name first. Then give up yours.',
+    confession: 'There’s one thing you haven’t tried. It’s called the truth.',
+  },
+  wedding: {
+    got_away: 'You saved up for that swan for months. Make sure Dana has heard about it.',
+    best_man: 'Vince signed for the swan. The store put it in writing. Ask him for one more favor.',
+    shared: 'The delivery tag doesn’t say it’s yours. Your photo caption does. One of them has to go.',
+    freddy: 'The card bag spent some time in Freddy’s booth. Follow the chocolate.',
+    both: 'Tell her who put chocolate in the card bag. Then tell her about the swan.',
+    honeymoon: 'Dana waited in a line when she was nine. Keep that text. If she knocks, let her in.',
+    confession: 'There’s a swan in the middle of the room. You could stop pretending there isn’t.',
+    arrested: 'You texted Vince exactly how you paid for the swan. Leave that one where it is.',
+  },
+  car: {
+    got_away: 'Read the card in the glove box. A parking brake can take the blame, too.',
+    travis: 'Travis takes that car out every night. He texted you about it. He also left a voice message.',
+    artwork: 'A car in a pool is an accident. A car in a pool with a doily might be art.',
+    insurance: 'Check what time the car was reported stolen. You hadn’t even taken it yet.',
+    president: 'They say the pool gate was locked. So who’s in there every night at eleven?',
+    family: 'Who called the tow truck guy? Start with that. Then tell her about your lap.',
+    confession: 'The car is already in the pool. How much deeper can the truth get you?',
+    arrested: 'You told Travis you took the car. In writing. Leave it there.',
+  },
+  office: {
+    got_away: 'Those votes came in by phone. Ask Earl for a favor, then delete the asking.',
+    shared: 'Your name isn’t on the cake. Whose is?',
+    paige: 'Nobody has ever seen Paige Toner. Don’t let the detective see what’s on her desk.',
+    ghost: 'Keep Diane’s job offer. Stand up for everyone on that list. Be shy.',
+    diane: 'Earl retired six years ago and still gets a paycheck. Well, somebody does.',
+    both: 'Tell her who made up Paige Toner. Then tell her who filled in the ballots.',
+    confession: 'All twelve ballots are in your handwriting. Owning up is an option.',
+    arrested: 'You texted Kyle about who filled in those ballots. Leave it on the phone.',
+  },
+};

@@ -2,9 +2,9 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { View } from 'react-native';
 import type { Group } from 'three';
-import building from '../../assets/models/bina.glb';
-import buildingEn from '../../assets/models/bina_en.glb';
-import officer from '../../assets/models/polis.glb';
+import building from '../../assets/models/building.glb';
+import buildingTr from '../../assets/models/building_tr.glb';
+import officer from '../../assets/models/officer.glb';
 import { getLang, t } from '../i18n';
 import { Stage } from './Stage';
 import { useModel } from './useModel';
@@ -37,7 +37,7 @@ function Officer({ progress, still }: { progress: number; still: boolean }) {
 }
 
 function House({ still }: { still: boolean }) {
-  const model = useModel(getLang() === 'en' ? buildingEn : building, true);
+  const model = useModel(getLang() === 'tr' ? buildingTr : building, true);
   const ref = useRef<Group>(null);
   useFrame(({ clock }) => { if (ref.current && !still) ref.current.rotation.y = Math.sin(clock.elapsedTime * 0.35) * 0.16; });
   return <group ref={ref}><primitive object={model} /></group>;
@@ -46,7 +46,7 @@ function House({ still }: { still: boolean }) {
 export function ClimbScene({ progress, height, still, onReady }: { progress: number; height: number; still: boolean; onReady: () => void }) {
   return (
     // Without this the canvas takes the touch and the page can't be scrolled from it.
-    <View pointerEvents="none" style={{ height, width: '100%' }} accessible accessibilityLabel={t('Polisler apartmanın merdivenini çıkıyor')}>
+    <View pointerEvents="none" style={{ height, width: '100%' }} accessible accessibilityLabel={t('Two officers climbing the stairs of the building')}>
       <Stage
         camera={{ position: [1.6, 4.4, 11.5], fov: 36 }} onCreated={({ camera }) => camera.lookAt(-0.2, 2.9, 0)}
         still={still} beat={progress} onReady={onReady}

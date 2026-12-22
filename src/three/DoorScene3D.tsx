@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import { MathUtils, type Group } from 'three';
-import selma from '../../assets/models/selma.glb';
+import selma from '../../assets/models/detective.glb';
 import { t } from '../i18n';
 import { buildSet, SETS } from './sets';
 import { Stage } from './Stage';
@@ -16,17 +16,17 @@ const BROWS: Record<Mood, { tilt: number; lift: number; lean: number; mouth: num
   2: { tilt: -0.42, lift: -0.02, lean: 0.35, mouth: -0.1 },
 };
 
-function Selma({ mood, still }: { mood: Mood; still: boolean }) {
+function DetectiveModel({ mood, still }: { mood: Mood; still: boolean }) {
   const model = useModel(selma);
   const ref = useRef<Group>(null);
   useFrame(({ clock }, dt) => {
     const time = clock.elapsedTime;
     const target = BROWS[mood];
     const k = still ? 1 : Math.min(1, dt * 5);
-    const head = model.getObjectByName('kafa');
-    const left = model.getObjectByName('kas_sol');
-    const right = model.getObjectByName('kas_sag');
-    const mouth = model.getObjectByName('agiz');
+    const head = model.getObjectByName('head');
+    const left = model.getObjectByName('brow_left');
+    const right = model.getObjectByName('brow_right');
+    const mouth = model.getObjectByName('mouth');
     if (left) left.rotation.z = MathUtils.lerp(left.rotation.z, target.tilt, k);
     if (right) {
       right.rotation.z = MathUtils.lerp(right.rotation.z, -target.tilt, k);
@@ -55,7 +55,7 @@ function Eye({ mood, still }: { mood: Mood; still: boolean }) {
 }
 
 function Place({ of }: { of: string }) {
-  const set = SETS[of] ?? SETS.asansor;
+  const set = SETS[of] ?? SETS.elevator;
   const sign = t(set.sign);
   const made = useMemo(() => buildSet(of, sign), [of, sign]);
   useEffect(() => () => { made.solid.dispose(); made.glow.dispose(); }, [made]);
@@ -75,12 +75,12 @@ function Place({ of }: { of: string }) {
 export function DoorScene3D({ of, mood, height, still, onReady }: { of: string; mood: Mood; height: number; still: boolean; onReady: () => void }) {
   return (
     // Without this the canvas takes the touch and the page can't be scrolled from it.
-    <View pointerEvents="none" style={{ height, width: '100%' }} accessible accessibilityLabel={t('Komiser Selma kapıda')}>
+    <View pointerEvents="none" style={{ height, width: '100%' }} accessible accessibilityLabel={t('Detective Sloane at the door')}>
       <Stage
         camera={{ position: [0, 1.15, still ? 3.1 : 4], fov: 34 }} onCreated={({ camera }) => camera.lookAt(0, 0.92, 0)}
         still={still} beat={mood} onReady={onReady}
         backdrop={(quiet) => <><Eye mood={mood} still={quiet} /><Place of={of} /></>}
-        models={(quiet) => <Selma mood={mood} still={quiet} />}
+        models={(quiet) => <DetectiveModel mood={mood} still={quiet} />}
       />
     </View>
   );

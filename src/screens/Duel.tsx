@@ -19,7 +19,7 @@ const PLAYABLE = CASES.filter((c) => c.file);
 const SETTLE_MS = 350;
 
 type Phase = 'setup' | 'toSuspect' | 'wipe' | 'toDetective' | 'search' | 'table' | 'report' | 'result';
-const player = (n: number) => (n === 0 ? t('1. oyuncu') : t('2. oyuncu'));
+const player = (n: number) => (n === 0 ? t('Player 1') : t('Player 2'));
 
 export function Duel({ onHome }: { onHome: () => void }) {
   const [phase, setPhase] = useState<Phase>('setup');
@@ -34,7 +34,7 @@ export function Duel({ onHome }: { onHome: () => void }) {
 
   const entry = PLAYABLE.find((c) => c.id === ids[turn]) ?? PLAYABLE[0];
   const file = entry.file as CaseFile;
-  setCase(entry.en);
+  setCase(entry.tr);
   const suspect = turn;
   const detective = 1 - turn;
 
@@ -64,13 +64,13 @@ export function Duel({ onHome }: { onHome: () => void }) {
       <Enter key={`${phase}${turn}`} from="right" style={s.fill}>
       {phase === 'setup' && <Setup onPick={begin} onBack={onHome} />}
       {phase === 'toSuspect' && (
-        <Handover key={`h${turn}`} title={t('Telefonu {name} alsın', { name: player(suspect) })} onLeave={leave} onReady={() => tap('wipe')} button={t('Telefonu aç')}
-          lines={[t('Sen şüphelisin. Öteki oyuncu arkasını dönsün.'), ...file.intro.map((x) => t(x)), t('{n} şey silebilirsin. Sonra telefonun karıştırılacak ve sorguya çekileceksin.', { n: DUEL.wipes })]} />
+        <Handover key={`h${turn}`} title={t('{name} takes the phone', { name: player(suspect) })} onLeave={leave} onReady={() => tap('wipe')} button={t('Unlock the phone')}
+          lines={[t('You’re the suspect. The other player has to look away.'), ...file.intro.map((x) => t(x)), t('You can delete {n} things. Then your phone gets searched and you get questioned.', { n: DUEL.wipes })]} />
       )}
       {phase === 'wipe' && <DuelPhone key={`w${turn}`} file={file} phone={phone} seconds={SECONDS} paused={asking} onAct={wipe} onLeave={leave} onDone={() => go('toDetective')} />}
       {phase === 'toDetective' && (
-        <Handover key={`d${turn}`} title={t('Telefonu {name} alsın', { name: player(detective) })} onLeave={leave} onReady={() => tap('search')} button={t('Aramaya başla')}
-          lines={[t('Sen dedektifsin. Şüpheli ekrana bakmasın, sen onun yüzüne bak.'), t('Telefonu karıştır, en çok {n} delili dosyaya koy. Yalanını yalnız dosyandakiyle çürütebilirsin.', { n: DUEL.dossier })]} />
+        <Handover key={`d${turn}`} title={t('{name} takes the phone', { name: player(detective) })} onLeave={leave} onReady={() => tap('search')} button={t('Start searching')}
+          lines={[t('You’re the detective. The suspect can’t look at the screen. You can look at the suspect.'), t('Search the phone and put up to {n} things in your file. Only what’s in the file can prove a lie.', { n: DUEL.dossier })]} />
       )}
       {phase === 'search' && <DuelPhone key={`s${turn}`} file={file} phone={phone} dossier={dossier} seconds={SECONDS} paused={asking} onAct={collect} onLeave={leave} onDone={() => go('table')} />}
       {phase === 'table' && (
@@ -79,12 +79,12 @@ export function Duel({ onHome }: { onHome: () => void }) {
       )}
       {phase === 'report' && (
         <Report file={file} phone={phone} rounds={rounds[turn]} suspect={suspect} detective={detective}
-          button={turn === 0 ? t('Rolleri değiş') : t('Kim kazandı?')}
+          button={turn === 0 ? t('Switch roles') : t('So who won?')}
           onNext={() => { if (!settled()) return; buzz('tap'); if (turn === 0) deal(1, ids[1]); else go('result'); }} />
       )}
       {phase === 'result' && <Result rounds={rounds} onAgain={() => tap('setup')} onHome={onHome} />}
       </Enter>
-      {asking && <LeaveAsk note={t('Arkadaşınla oynadığın oyun saklanmaz, baştan başlarsınız.')} onStay={() => setAsking(false)} onLeave={onHome} />}
+      {asking && <LeaveAsk note={t('Games with a friend aren’t saved. You’d have to start over.')} onStay={() => setAsking(false)} onLeave={onHome} />}
     </View>
   );
 }
@@ -92,18 +92,18 @@ export function Duel({ onHome }: { onHome: () => void }) {
 function Setup({ onPick, onBack }: { onPick: (id: string) => void; onBack: () => void }) {
   return (
     <ScrollView contentContainerStyle={s.page}>
-      <Pressable accessibilityRole="button" onPress={onBack} style={s.back}><Text maxFontSizeMultiplier={1.3} style={s.backText}>{t('Tüm vakalar')}</Text></Pressable>
-      <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t('Arkadaşına yalan söyle')}</Text>
-      <Text maxFontSizeMultiplier={1.4} style={s.body}>{t('İki kişi, tek telefon. Biriniz delilleri siler, öbürü telefonu karıştırıp sorguya çeker. Sonra roller değişir.')}</Text>
-      <Text maxFontSizeMultiplier={1.4} style={s.body}>{t('Sonunda daha az şüpheli kalan kazanır. Eşitlikte daha çok yalan yutturan alır.')}</Text>
-      <Text maxFontSizeMultiplier={1.3} style={s.head}>{t('Hangi hikâyeyle başlayalım?')}</Text>
+      <Pressable accessibilityRole="button" onPress={onBack} style={s.back}><Text maxFontSizeMultiplier={1.3} style={s.backText}>{t('All cases')}</Text></Pressable>
+      <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t('Lie to a friend')}</Text>
+      <Text maxFontSizeMultiplier={1.4} style={s.body}>{t('Two players, one phone. One of you deletes the evidence. The other searches the phone and asks the questions. Then you switch.')}</Text>
+      <Text maxFontSizeMultiplier={1.4} style={s.body}>{t('Whoever looks less guilty at the end wins. If it’s a tie, the better liar takes it.')}</Text>
+      <Text maxFontSizeMultiplier={1.3} style={s.head}>{t('Which story first?')}</Text>
       {PLAYABLE.map((c) => (
         <Pressable key={c.id} accessibilityRole="button" onPress={() => onPick(c.id)} style={({ pressed }) => [s.case, pressed && s.dim]}>
           <CaseArt id={c.id} size={64} />
           <Text maxFontSizeMultiplier={1.3} style={s.caseName}>{t(c.title)}</Text>
         </Pressable>
       ))}
-      <Text maxFontSizeMultiplier={1.4} style={s.small}>{t('İkinci turda başka bir hikâye gelir.')}</Text>
+      <Text maxFontSizeMultiplier={1.4} style={s.small}>{t('Round two uses a different story.')}</Text>
     </ScrollView>
   );
 }
@@ -158,23 +158,23 @@ function Table({ file, phone, dossier, questions, suspect, detective, onLeave, o
   return (
     <View style={s.fill}>
       <View style={s.top}>
-        <Text maxFontSizeMultiplier={1.2} style={s.count}>{t('Soru {n}/{all}', { n: index + 1, all: questions.length })}</Text>
+        <Text maxFontSizeMultiplier={1.2} style={s.count}>{t('Question {n} of {all}', { n: index + 1, all: questions.length })}</Text>
         <LeaveButton onPress={onLeave} />
       </View>
       <ScrollView ref={scroll} contentContainerStyle={s.page}>
         <Enter key={index} style={s.paper}>
-          <Text maxFontSizeMultiplier={1.2} style={s.who}>{t('Dedektif: {name}', { name: player(detective) })}</Text>
+          <Text maxFontSizeMultiplier={1.2} style={s.who}>{t('Detective: {name}', { name: player(detective) })}</Text>
           <Text maxFontSizeMultiplier={1.4} style={s.speech}>{t(opened.text, { n: opened.n ?? 0 })}</Text>
         </Enter>
         {given && (
           <Enter from="pop" style={[s.paper, s.reply]}>
-            <Text maxFontSizeMultiplier={1.2} style={s.who}>{t('Şüpheli: {name}', { name: player(suspect) })}</Text>
+            <Text maxFontSizeMultiplier={1.2} style={s.who}>{t('Suspect: {name}', { name: player(suspect) })}</Text>
             <Text maxFontSizeMultiplier={1.4} style={s.speech}>{t(given.text)}</Text>
           </Enter>
         )}
         {!given && (
           <>
-            <Text maxFontSizeMultiplier={1.3} style={s.turn}>{t('{name}, cevabını seç ve yüksek sesle söyle.', { name: player(suspect) })}</Text>
+            <Text maxFontSizeMultiplier={1.3} style={s.turn}>{t('{name}, pick your answer and say it out loud.', { name: player(suspect) })}</Text>
             {options.map((o, i) => (
               <Enter key={`${index}-${o.id}`} delay={80 + i * 60}><Pressable accessibilityRole="button" onPress={() => { if (settled()) { buzz('tap'); setGiven(o); up(); } }} style={({ pressed }) => [s.option, pressed && s.dim]}>
                 <Text maxFontSizeMultiplier={1.4} style={s.optionText}>{t(o.text)}</Text>
@@ -184,27 +184,27 @@ function Table({ file, phone, dossier, questions, suspect, detective, onLeave, o
         )}
         {given && !round && !objecting && (
           <>
-            <Text maxFontSizeMultiplier={1.3} style={s.turn}>{t('{name}, gözlerinin içine bak. İnandın mı?', { name: player(detective) })}</Text>
-            <Button onPress={() => call({ believed: true })}>{t('İnandım')}</Button>
+            <Text maxFontSizeMultiplier={1.3} style={s.turn}>{t('{name}, look them in the eye. Do you believe it?', { name: player(detective) })}</Text>
+            <Button onPress={() => call({ believed: true })}>{t('I believe it')}</Button>
             {dossier.length > 0
-              ? <Button kind="danger" onPress={() => { if (settled()) { buzz('tap'); setObjecting(true); } }}>{t('Yalan!')}</Button>
-              : <Text maxFontSizeMultiplier={1.4} style={s.small}>{t('Dosyan boş. İnanmaktan başka çaren yok.')}</Text>}
+              ? <Button kind="danger" onPress={() => { if (settled()) { buzz('tap'); setObjecting(true); } }}>{t('That’s a lie!')}</Button>
+              : <Text maxFontSizeMultiplier={1.4} style={s.small}>{t('Your file is empty. You have to believe it.')}</Text>}
           </>
         )}
         {given && !round && objecting && (
           <>
-            <Text maxFontSizeMultiplier={1.3} style={s.turn}>{t('Hangi delil bunu çürütüyor?')}</Text>
+            <Text maxFontSizeMultiplier={1.3} style={s.turn}>{t('What proves it’s a lie?')}</Text>
             {dossier.map((id) => (
               <Pressable key={id} accessibilityRole="button" onPress={() => call({ believed: false, evidence: id })} style={({ pressed }) => [s.proof, pressed && s.dim]}><Item file={file} id={id} /></Pressable>
             ))}
-            <Button kind="plain" onPress={() => { if (settled()) setObjecting(false); }}>{t('Vazgeçtim')}</Button>
+            <Button kind="plain" onPress={() => { if (settled()) setObjecting(false); }}>{t('Never mind')}</Button>
           </>
         )}
         {round && (
           <>
             {round.outcome === 'caught' && round.proof && <View style={s.proof}><Item file={file} id={round.proof} /></View>}
             <Enter from="stamp"><Text maxFontSizeMultiplier={1.3} style={s.verdict}>{verdict(round)}</Text></Enter>
-            <Button onPress={next}>{index + 1 < questions.length ? t('Sıradaki soru') : t('Sorguyu bitir')}</Button>
+            <Button onPress={next}>{index + 1 < questions.length ? t('Next question') : t('End questioning')}</Button>
           </>
         )}
       </ScrollView>
@@ -213,9 +213,9 @@ function Table({ file, phone, dossier, questions, suspect, detective, onLeave, o
 }
 
 // A believed answer stays a secret until the report.
-const verdict = (r: Round) => (r.outcome === 'caught' ? t('Yakalandı! Şüphe +{n}', { n: DUEL.caught })
-  : r.outcome === 'wrong' ? t('Bu delil onu çürütmüyor. Şüphe {n}', { n: DUEL.wrongCall })
-  : t('İnandın. Doğru muydu, sorgu bitince öğrenirsin.'));
+const verdict = (r: Round) => (r.outcome === 'caught' ? t('Caught! Suspicion +{n}', { n: DUEL.caught })
+  : r.outcome === 'wrong' ? t('That doesn’t prove it. Suspicion {n}', { n: DUEL.wrongCall })
+  : t('You believed it. You’ll find out if it was true when the questions are over.'));
 
 function Item({ file, id }: { file: CaseFile; id: string }) {
   const known = file.evidence[id];
@@ -236,15 +236,15 @@ function Report({ file, phone, rounds, suspect, detective, button, onNext }: Rep
   return (
     <ScrollView contentContainerStyle={[s.page, s.middle]}>
       <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>
-        {fooled.length === 0 ? t('{name} hiç yalan yutmadı', { name: player(detective) }) : t('{name} şu kadar yalan yuttu: {n}', { name: player(detective), n: fooled.length })}
+        {fooled.length === 0 ? t('{name} didn’t fall for a single lie', { name: player(detective) }) : t('Lies {name} fell for: {n}', { name: player(detective), n: fooled.length })}
       </Text>
-      <Text maxFontSizeMultiplier={1.4} style={s.body}>{t('{name} için şüphe: %{n}', { name: player(suspect), n: suspicion(rounds) })}</Text>
+      <Text maxFontSizeMultiplier={1.4} style={s.body}>{t('Suspicion on {name}: {n}%', { name: player(suspect), n: suspicion(rounds) })}</Text>
       {fooled.map((r) => (
         <View key={r.questionId} style={s.paper}>
           <Text maxFontSizeMultiplier={1.4} style={s.speech}>{t(said(r))}</Text>
           {r.proof && (
             <>
-              <Text maxFontSizeMultiplier={1.3} style={s.fate}>{(r.proof.startsWith(BANK) ? !phone.bankRemoved : has(phone, r.proof)) ? t('Oysa delil telefonda duruyordu:') : t('Şunu silmişti:')}</Text>
+              <Text maxFontSizeMultiplier={1.3} style={s.fate}>{(r.proof.startsWith(BANK) ? !phone.bankRemoved : has(phone, r.proof)) ? t('The proof was still on the phone:') : t('The suspect had deleted this:')}</Text>
               <View style={s.proof}><Item file={file} id={r.proof} /></View>
             </>
           )}
@@ -257,12 +257,12 @@ function Report({ file, phone, rounds, suspect, detective, button, onNext }: Rep
 
 function Result({ rounds, onAgain, onHome }: { rounds: Round[][]; onAgain: () => void; onHome: () => void }) {
   const won = winner(rounds[0], rounds[1]);
-  const title = won === null ? t('Berabere. İkinize de güven olmaz.') : t('{name} kazandı', { name: player(won) });
+  const title = won === null ? t('It’s a tie. Nobody should trust either of you.') : t('{name} wins', { name: player(won) });
   useEffect(() => { buzz('good'); AccessibilityInfo.announceForAccessibility(title); }, []);
   const count = (n: number, outcome: Round['outcome']) => rounds[n].filter((r) => r.outcome === outcome).length;
-  const line = (n: number) => `${t('Şüphe %{n}', { n: suspicion(rounds[n]) })}. ${t('Yutturduğu yalan: {n}. Yakalandığı: {k}.', { n: count(n, 'fooled'), k: count(n, 'caught') })}`;
+  const line = (n: number) => `${t('Suspicion {n}%', { n: suspicion(rounds[n]) })}. ${t('Lies that worked: {n}. Lies that didn’t: {k}.', { n: count(n, 'fooled'), k: count(n, 'caught') })}`;
   const share = () => {
-    Share.share({ message: [t('Polis kapıda'), title, ...[0, 1].map((n) => `${player(n)}: ${line(n)}`)].join('\n') }).catch(() => {});
+    Share.share({ message: [t('Police at the door'), title, ...[0, 1].map((n) => `${player(n)}: ${line(n)}`)].join('\n') }).catch(() => {});
   };
   return (
     <ScrollView contentContainerStyle={[s.page, s.middle]}>
@@ -274,9 +274,9 @@ function Result({ rounds, onAgain, onHome }: { rounds: Round[][]; onAgain: () =>
           <Text maxFontSizeMultiplier={1.4} style={s.fate}>{line(n)}</Text>
         </View>
       ))}
-      <Button style={s.gap} onPress={onAgain}>{t('Rövanş')}</Button>
-      <Button kind="plain" onPress={share}>{t('Paylaş')}</Button>
-      <Button kind="plain" onPress={onHome}>{t('Tüm vakalar')}</Button>
+      <Button style={s.gap} onPress={onAgain}>{t('Rematch')}</Button>
+      <Button kind="plain" onPress={share}>{t('Share')}</Button>
+      <Button kind="plain" onPress={onHome}>{t('All cases')}</Button>
     </ScrollView>
   );
 }

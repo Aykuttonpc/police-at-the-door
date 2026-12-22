@@ -5,12 +5,12 @@ import { newTalk } from '../game/engine.ts';
 import { setCase, setLang, t } from '../i18n/index.ts';
 import { cardLine, fit, textWidth } from './cardText.ts';
 
-test('kart yazıları iki dilde iki satıra sığar', () => {
-  for (const lang of ['tr', 'en'] as const) {
+test('titles fit on two lines in both languages', () => {
+  for (const lang of ['en', 'tr'] as const) {
     setLang(lang);
-    for (const { file, en } of CASES) {
+    for (const { file, tr } of CASES) {
       if (!file) continue;
-      setCase(en);
+      setCase(tr);
       for (const { title } of Object.values(file.endings)) {
         const { size, lines } = fit(t(title), 112, 936, 2);
         assert.ok(size >= 72 && lines.length <= 2, `${t(title)} ${size}`);
@@ -19,14 +19,14 @@ test('kart yazıları iki dilde iki satıra sığar', () => {
     }
   }
   setCase();
-  setLang('tr');
+  setLang('en');
 });
 
-test('kart satırı o denemeyi anlatır', () => {
+test('the line is about this very run', () => {
   const talk = { ...newTalk(), caughtBy: ['a', 'b', 'b'], helpedBy: ['c', 'd', 'e'] };
-  assert.match(cardLine(talk, true), /2 şey ele verdi/);
-  assert.match(cardLine(talk, false), /aleyhime 2 şey/);
-  assert.match(cardLine({ ...talk, caughtBy: [] }, false), /3 şey beni savundu/);
-  assert.match(cardLine({ ...talk, confessed: true }, false), /Kendim anlattım/);
+  assert.match(cardLine(talk, true), /^2 things .* ratted me out/);
+  assert.match(cardLine(talk, false), /had 2 things on me/);
+  assert.match(cardLine({ ...talk, caughtBy: [] }, false), /^3 things .* took my side/);
+  assert.match(cardLine({ ...talk, confessed: true }, false), /handled it myself/);
   assert.notEqual(cardLine(newTalk(), true), cardLine(newTalk(), false));
 });

@@ -58,7 +58,7 @@ function person(x: number, z: number, body: string, hair: string) {
   ];
 }
 
-function asansor(sign: string) {
+function elevator(sign: string) {
   const wall = '#F0D9A2';
   const parts = [
     ...doorway('#5468D9', '#5D3B25', '#8A6040'),
@@ -94,7 +94,7 @@ function swan() {
   ];
 }
 
-function dugun(sign: string) {
+function wedding(sign: string) {
   const swag = (x: number) => 1.74 - 0.24 * Math.abs(Math.sin((x / 1.4) * Math.PI));
   const bulbs = Array.from({ length: 15 }, (_, i) => -1.4 + i * 0.2);
   const parts = [
@@ -138,7 +138,7 @@ function house(x: number, z: number, wall: string, roof: string) {
   ];
 }
 
-function araba() {
+function car() {
   const white = '#F7F4EA';
   const parts = [
     ...doorway('#E8C98F', white, C.brick),
@@ -184,7 +184,7 @@ function printer() {
   ];
 }
 
-function ofis(sign: string) {
+function office(sign: string) {
   const cloth = '#5F7F95';
   const trim = '#C7D2D6';
   const parts = [
@@ -215,15 +215,15 @@ type SetDef = { sign: string; look: Look; build: (sign: string) => { parts: Buff
 
 /** The Turkish of each sign also stands in the case's flat drawing, so its dictionary covers it. */
 export const SETS: Record<string, SetDef> = {
-  asansor: { sign: 'ARIZALI', build: asansor, look: { sky: '#F0D9A2', ambient: ['#FFFFFF', 1.2], sun: ['#FFF1D2', 2.3, [2.5, 4, 4]] } },
-  dugun: { sign: 'YENİ EVLİYİZ', build: dugun, look: { sky: '#5B2F48', ambient: ['#FFD9D0', 1.25], sun: ['#FFD08A', 2.1, [-2.5, 3.5, 4]], fill: ['#FF8FB8', 1.1, [3, 2, -1]] } },
-  araba: { sign: '', build: araba, look: { sky: '#8CCBE4', ambient: ['#EAF6FF', 1.5], sun: ['#FFF0C0', 2.9, [3.5, 5, 3]] } },
-  ofis: { sign: '8', build: ofis, look: { sky: '#DCE6E6', ambient: ['#E6F1FF', 1.6], sun: ['#F2F8FF', 1.9, [0.5, 5, 3.5]] } },
+  elevator: { sign: 'BROKEN', build: elevator, look: { sky: '#F0D9A2', ambient: ['#FFFFFF', 1.2], sun: ['#FFF1D2', 2.3, [2.5, 4, 4]] } },
+  wedding: { sign: 'JUST MARRIED', build: wedding, look: { sky: '#5B2F48', ambient: ['#FFD9D0', 1.25], sun: ['#FFD08A', 2.1, [-2.5, 3.5, 4]], fill: ['#FF8FB8', 1.1, [3, 2, -1]] } },
+  car: { sign: '', build: car, look: { sky: '#8CCBE4', ambient: ['#EAF6FF', 1.5], sun: ['#FFF0C0', 2.9, [3.5, 5, 3]] } },
+  office: { sign: '8', build: office, look: { sky: '#DCE6E6', ambient: ['#E6F1FF', 1.6], sun: ['#F2F8FF', 1.9, [0.5, 5, 3.5]] } },
 };
 
 /** The whole place becomes two meshes, so a phone draws it in two calls instead of a hundred. */
 export function buildSet(of: string, sign: string) {
-  const { parts, glow } = (SETS[of] ?? SETS.asansor).build(sign);
+  const { parts, glow } = (SETS[of] ?? SETS.elevator).build(sign);
   const merge = (list: BufferGeometry[]) => {
     const whole = mergeGeometries(list);
     list.forEach((g) => g.dispose());

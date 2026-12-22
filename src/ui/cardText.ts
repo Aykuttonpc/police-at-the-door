@@ -5,14 +5,14 @@ import { t } from '../i18n/index.ts';
 export function cardLine(talk: Talk, arrested: boolean) {
   const caught = new Set(talk.caughtBy).size;
   const helped = new Set(talk.helpedBy).size;
-  if (talk.confessed) return t('Beni kimse ele vermedi. Kendim anlattım.');
+  if (talk.confessed) return t('Nobody ratted me out. I handled it myself.');
   if (arrested) {
-    if (caught > 1) return t('Beni telefonumdaki {n} şey ele verdi. Faturasını da ben ödüyorum.', { n: caught });
-    return caught ? t('Telefonumda tek bir şey unuttum. Yetti.') : t('Telefon tertemizdi. Beni çenem ele verdi.');
+    if (caught > 1) return t('{n} things on my phone ratted me out. And I pay for that phone.', { n: caught });
+    return caught ? t('I missed one thing on my phone. One was plenty.') : t('My phone was clean. My mouth was the problem.');
   }
-  if (caught > 1) return t('Telefonumda aleyhime {n} şey vardı. Yine de buradayım.', { n: caught });
-  if (helped > 1) return t('Telefonumdaki {n} şey beni savundu. Avukattan ucuz.', { n: helped });
-  return t('Polis telefonuma baktı. Ben tavana baktım.');
+  if (caught > 1) return t('My phone had {n} things on me. Somehow I’m still here.', { n: caught });
+  if (helped > 1) return t('{n} things on my phone took my side. Cheaper than a lawyer.', { n: helped });
+  return t('The police looked at my phone. I looked at the ceiling.');
 }
 
 // Widths of the title font in ems; SVG text neither wraps nor reports its size before it is drawn.

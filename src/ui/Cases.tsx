@@ -10,8 +10,8 @@ import { buzz } from './buzz';
 import { Button } from './Button';
 import { F, U } from './theme';
 
-const KEY = 'ilgi';
-const ANSWERS = { al: 'Alırdım', pahali: 'Pahalı', yok: 'İlgimi çekmedi' } as const;
+const KEY = 'interest';
+const ANSWERS = { buy: 'I’d buy it', pricey: 'Too expensive', pass: 'Not interested' } as const;
 type Answer = keyof typeof ANSWERS;
 type Interest = Record<string, { looks: number; answer?: Answer }>;
 
@@ -38,15 +38,15 @@ export function Cases({ file, seen, onOpen }: { file: CaseFile; seen: number; on
   const share = () => {
     const lines = priced.map((c) => {
       const i = interest[c.id];
-      return `${t(c.title)}, ${t(c.price!)}: ${i?.answer ? t(ANSWERS[i.answer]) : t('Yanıt yok')} (${t('{n} kez baktım', { n: i?.looks ?? 0 })})`;
+      return `${t(c.title)}, ${t(c.price!)}: ${i?.answer ? t(ANSWERS[i.answer]) : t('No answer')} (${t('opened {n} times', { n: i?.looks ?? 0 })})`;
     });
-    const message = [t('Polis kapıda'), t('{all} sondan {n} tanesini gördün', { all: Object.keys(file.endings).length, n: seen }), ...lines].join('\n');
+    const message = [t('Police at the door'), t('You have seen {n} of {all} endings', { all: Object.keys(file.endings).length, n: seen }), ...lines].join('\n');
     Share.share({ message }).catch(() => {});
   };
 
   return (
     <View style={s.wrap}>
-      <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.head}>{t('Sıradaki vakalar')}</Text>
+      <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.head}>{t('Next cases')}</Text>
       {others.map((c) => {
         const answer = interest[c.id]?.answer;
         return (
@@ -56,14 +56,14 @@ export function Cases({ file, seen, onOpen }: { file: CaseFile; seen: number; on
               <View style={s.fill}>
                 <Text maxFontSizeMultiplier={1.3} style={s.title}>{t(c.title)}</Text>
                 <Text maxFontSizeMultiplier={1.3} style={s.teaser}>{t(c.teaser)}</Text>
-                {c.price && <Text maxFontSizeMultiplier={1.3} style={s.price}>{c.file ? t('{price}, şimdilik ücretsiz', { price: t(c.price) }) : t('Yakında, {price}', { price: t(c.price) })}</Text>}
+                {c.price && <Text maxFontSizeMultiplier={1.3} style={s.price}>{c.file ? t('{price}, free for now', { price: t(c.price) }) : t('Coming soon, {price}', { price: t(c.price) })}</Text>}
               </View>
             </Pressable>
-            {open === c.id && c.file && <View style={s.ask}><Button onPress={() => { buzz('tap'); onOpen(c.id); }}>{t('Bu vakayı aç')}</Button></View>}
+            {open === c.id && c.file && <View style={s.ask}><Button onPress={() => { buzz('tap'); onOpen(c.id); }}>{t('Open this case')}</Button></View>}
             {open === c.id && c.price && (
               <View style={s.ask}>
                 <Text maxFontSizeMultiplier={1.4} style={s.question}>
-                  {answer ? t('Yanıtın: {text}. Şu an ödeme alınmıyor.', { text: t(ANSWERS[answer]) }) : c.file ? t('Şimdilik ücretsiz. {price} olsa alır mıydın?', { price: t(c.price) }) : t('Bu vaka henüz hazır değil. Çıkınca {price} olsa alır mıydın?', { price: t(c.price) })}
+                  {answer ? t('Your answer: {text}. Nothing is being charged.', { text: t(ANSWERS[answer]) }) : c.file ? t('Free for now. If it cost {price}, would you buy it?', { price: t(c.price) }) : t('This case isn’t ready yet. If it cost {price}, would you buy it?', { price: t(c.price) })}
                 </Text>
                 <View style={s.answers}>
                   {(Object.keys(ANSWERS) as Answer[]).map((a) => (
@@ -78,7 +78,7 @@ export function Cases({ file, seen, onOpen }: { file: CaseFile; seen: number; on
           </View>
         );
       })}
-      {priced.some((c) => interest[c.id]?.answer) && <Button kind="plain" onPress={share}>{t('Yanıtlarımı gönder')}</Button>}
+      {priced.some((c) => interest[c.id]?.answer) && <Button kind="plain" onPress={share}>{t('Share my answers')}</Button>}
     </View>
   );
 }

@@ -2,7 +2,7 @@ import { deletable } from './engine.ts';
 import type { CaseFile, PhoneState, Talk } from './types.ts';
 
 /** Raise when an older save can no longer be read. */
-const VERSION = 1;
+const VERSION = 2;
 
 export type Waiting = { id: string; left: number };
 export type Saved = {
@@ -18,7 +18,7 @@ export type Saved = {
   talk: Talk;
 };
 
-const questionAt = (c: CaseFile, index: number | null) => (index === null ? null : c.questions[index]?.id ?? 'son');
+const questionAt = (c: CaseFile, index: number | null) => (index === null ? null : c.questions[index]?.id ?? 'last');
 
 export const pack = (c: CaseFile, run: Saved) => JSON.stringify({ v: VERSION, at: questionAt(c, run.index), ...run });
 

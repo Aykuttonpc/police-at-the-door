@@ -22,10 +22,10 @@ export function Ending({ file, talk, found, onAgain, onHome, onCase }: Props) {
       <Enter from="stamp" delay={260}><Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t(file.endings[ending].title)}</Text></Enter>
       <Enter delay={420}><Text maxFontSizeMultiplier={1.4} style={s.body}>{t(file.endings[ending].body)}</Text></Enter>
       <ShareBox file={file} ending={ending} talk={talk} seen={found.length} />
-      {caught.length > 0 && <Proofs file={file} title={t('Seni ele verenler')} ids={caught} />}
-      {helped.length > 0 && <Proofs file={file} title={t('İşine yarayanlar')} ids={helped} />}
-      <Button onPress={onAgain}>{t('Başka türlü dene')}</Button>
-      <Button kind="plain" onPress={onHome}>{t('Ana ekran')}</Button>
+      {caught.length > 0 && <Proofs file={file} title={t('What gave you away')} ids={caught} />}
+      {helped.length > 0 && <Proofs file={file} title={t('What helped you')} ids={helped} />}
+      <Button onPress={onAgain}>{t('Try it another way')}</Button>
+      <Button kind="plain" onPress={onHome}>{t('Main menu')}</Button>
       <Album file={file} found={found} />
       <Cases file={file} seen={found.length} onOpen={onCase} />
     </ScrollView>

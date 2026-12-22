@@ -3,7 +3,7 @@ import { Component, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 // A frozen phone can't report it, so each opening leaves a mark that only a living app wipes. Two left behind mean flat drawings.
-const MARK_KEY = 'sahne';
+const MARK_KEY = 'scene';
 let marks = 0;
 AsyncStorage.getItem(MARK_KEY).then((v) => { marks = Number(v) || 0; }).catch(() => {});
 const mark = () => { AsyncStorage.setItem(MARK_KEY, String(marks + 1)).catch(() => {}); };

@@ -18,20 +18,20 @@ export function ShareBox({ file, ending, talk, seen }: { file: CaseFile; ending:
   const share = async () => {
     if (state === 'busy') return;
     setState('busy');
-    const ok = await shareImage(card.current, `${t('Polis kapıda')}: ${t(file.endings[ending].title)}. ${cardLine(talk, ending === 'karakol')}`);
+    const ok = await shareImage(card.current, `${t('Police at the door')}: ${t(file.endings[ending].title)}. ${cardLine(talk, ending === 'arrested')}`);
     setState(ok ? 'idle' : 'failed');
   };
   return (
     <View style={s.box}>
       {/* The card stays on screen: Android can only save a drawing it has drawn. */}
-      <View style={s.thumb} accessible accessibilityRole="image" accessibilityLabel={t('Paylaşılacak kart')}>
+      <View style={s.thumb} accessible accessibilityRole="image" accessibilityLabel={t('Your share card')}>
         <View style={[s.card, { transform: [{ scale: THUMB / DRAWN_WIDTH }] }]}>
           <ShareCard ref={card} file={file} ending={ending} talk={talk} seen={seen} width={DRAWN_WIDTH} />
         </View>
       </View>
       <View style={s.side}>
-        <Text maxFontSizeMultiplier={1.3} style={s.text}>{state === 'failed' ? t('Paylaşılamadı. Bir daha dene.') : t('Arkadaşın telefonunda ne silerdi, bir sor.')}</Text>
-        <Button onPress={share}>{state === 'busy' ? t('Hazırlanıyor') : t('Paylaş')}</Button>
+        <Text maxFontSizeMultiplier={1.3} style={s.text}>{state === 'failed' ? t('That didn’t go through. Try again.') : t('Find out what your friends would delete.')}</Text>
+        <Button onPress={share}>{state === 'busy' ? t('One second') : t('Share')}</Button>
       </View>
     </View>
   );

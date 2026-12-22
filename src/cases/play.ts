@@ -40,7 +40,7 @@ export function outcomes(c: CaseFile, p: PhoneState) {
         const r = answer(o, p, talk);
         if (r.verdict.evidence) {
           assert.ok(c.evidence[r.verdict.evidence], r.verdict.evidence);
-          assert.ok(has(p, r.verdict.evidence), `${o.id} silinmiş delili gösteriyor: ${r.verdict.evidence}`);
+          assert.ok(has(p, r.verdict.evidence), `${o.id} points at deleted evidence: ${r.verdict.evidence}`);
         }
         add(walk(nextIndex(c, i, p, r.talk), r.talk));
       }

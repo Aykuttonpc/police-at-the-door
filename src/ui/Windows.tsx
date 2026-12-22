@@ -33,33 +33,33 @@ const PHONE = (
 );
 
 const ROOMS: Record<string, { wall: string; glow: string }> = {
-  asansor: { wall: '#FFC72E', glow: '#FFE680' },
-  dugun: { wall: '#FF8FA3', glow: '#FFC2CC' },
-  araba: { wall: '#5FD3E6', glow: '#B4F0F7' },
-  ofis: { wall: '#FFA04D', glow: '#FFD0A1' },
+  elevator: { wall: '#FFC72E', glow: '#FFE680' },
+  wedding: { wall: '#FF8FA3', glow: '#FFC2CC' },
+  car: { wall: '#5FD3E6', glow: '#B4F0F7' },
+  office: { wall: '#FFA04D', glow: '#FFD0A1' },
 };
 
 function Person({ id }: { id: string }) {
   return (
     <>
-      {id === 'asansor' && (
+      {id === 'elevator' && (
         <>
           <Suspect body="#2D7F6B" hair="M-21 52 Q-24 36 -14 34 Q-16 46 -19 56 Z M21 52 Q24 36 14 34 Q16 46 19 56 Z" />
           <Path d="M44 66 Q58 58 72 66 Q58 71 44 66" fill={HAIR} />
         </>
       )}
-      {id === 'dugun' && (
+      {id === 'wedding' && (
         <>
           <Suspect body={U.ink} collar="#fff" hair="M-21 50 Q-24 28 0 27 Q25 28 21 50 Q14 38 -2 40 Q-16 40 -21 50 Z" />
           <Path d="M46 90 L56 95 L66 90 V101 L56 96 L46 101 Z" fill={U.siren} />
         </>
       )}
-      {id === 'araba' && (
+      {id === 'car' && (
         <>
           <Suspect body="#FFFFFF" collar="#D9D8EE" hair="M-22 56 Q-27 26 2 26 Q26 28 21 50 L15 40 L9 48 L2 39 L-5 47 L-12 40 L-17 56 Z" />
         </>
       )}
-      {id === 'ofis' && (
+      {id === 'office' && (
         <>
           <Suspect body="#F4F6FF" collar="#C9D2FF" hair="M-22 52 Q-22 24 6 26 Q24 28 21 50 Q18 40 4 38 Q-10 42 -22 52 Z" />
           <Path d="M52 94 H60 L63 126 L56 132 L49 126 Z" fill={U.siren} />
@@ -71,17 +71,17 @@ function Person({ id }: { id: string }) {
 }
 
 function Room({ id }: { id: string }) {
-  const { wall, glow } = ROOMS[id] ?? ROOMS.asansor;
+  const { wall, glow } = ROOMS[id] ?? ROOMS.elevator;
   return (
     <>
       <Rect width={160} height={130} fill={wall} />
       <Circle cx={80} cy={34} r={62} fill={glow} opacity={0.75} />
-      {id === 'asansor' && (
+      {id === 'elevator' && (
         <>
           <ChairShape x={82} y={34} k={0.82} />
         </>
       )}
-      {id === 'dugun' && (
+      {id === 'wedding' && (
         <>
           <Path d="M0 0 H160 V10 Q140 26 120 10 Q100 26 80 10 Q60 26 40 10 Q20 26 0 10 Z" fill="#fff" />
           <Path d="M104 78 Q90 128 106 130 H140 Q156 128 142 78 Z" fill="#8E1F3C" /><Path d="M101 78 Q123 68 145 78 L140 62 Q123 54 106 62 Z" fill="#6B142B" />
@@ -89,7 +89,7 @@ function Room({ id }: { id: string }) {
           {[[123, 106, 12], [98, 122, 8], [147, 121, 8]].map(([x, y, r]) => <G key={x}><Circle cx={x} cy={y} r={r} fill={U.lamp} /><Circle cx={x} cy={y} r={r * 0.6} fill="none" stroke="#C98A00" strokeWidth={2} /></G>)}
         </>
       )}
-      {id === 'araba' && (
+      {id === 'car' && (
         <>
           <G transform="rotate(-20 118 74)">
             <Path d="M80 92 V74 L96 70 L107 52 H136 L147 70 L162 76 V92 Z" fill={U.siren} /><Path d="M103 70 L111 58 H120 V70 Z M125 58 H133 L140 70 H125 Z" fill="#DDF7FF" />
@@ -99,7 +99,7 @@ function Room({ id }: { id: string }) {
           <Path d="M100 114 q9 -7 18 0 M130 118 q8 -6 16 0" stroke="#9FE3FF" strokeWidth={3} fill="none" strokeLinecap="round" />
         </>
       )}
-      {id === 'ofis' && (
+      {id === 'office' && (
         <>
           <Rect x={96} y={104} width={64} height={26} fill="#7A3B14" />
           <Path d="M108 46 H142 V66 Q142 88 125 88 Q108 88 108 66 Z" fill={U.lamp} /><Path d="M108 53 H97 Q97 72 110 73 M142 53 H153 Q153 72 140 73" stroke={U.lamp} strokeWidth={5} fill="none" />

@@ -46,7 +46,7 @@ async function png(node: SVGSVGElement): Promise<Blob> {
 function download(blob: Blob) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = 'polis-kapida.png';
+  link.download = 'police-at-the-door.png';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
@@ -57,7 +57,7 @@ export async function shareImage(svg: Svg | null, text: string): Promise<boolean
     const node = (svg as unknown as { elementRef: { current: SVGSVGElement | null } } | null)?.elementRef.current;
     if (!node) return false;
     const blob = await png(node);
-    const files = [new File([blob], 'polis-kapida.png', { type: 'image/png' })];
+    const files = [new File([blob], 'police-at-the-door.png', { type: 'image/png' })];
     if (navigator.canShare?.({ files })) {
       try {
         await navigator.share({ files, text });

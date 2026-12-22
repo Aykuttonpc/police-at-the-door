@@ -1,6 +1,6 @@
-export type AppId = 'mesajlar' | 'fotograflar' | 'notlar' | 'sesler' | 'banka';
+export type AppId = 'messages' | 'photos' | 'notes' | 'voices' | 'bank';
 
-export type Message = { id: string; from: 'ben' | string; text: string; time: string };
+export type Message = { id: string; from: 'me' | string; text: string; time: string };
 /** In a group every message shows who sent it. */
 export type Thread = { id: string; name: string; sub: string; color: string; group?: boolean; messages: Message[] };
 export type Photo = { id: string; title: string; detail: string };

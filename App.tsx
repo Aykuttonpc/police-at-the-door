@@ -23,13 +23,13 @@ import { Crash } from './src/ui/Crash';
 import { music, play, setSound, startSound } from './src/ui/sound';
 import { U } from './src/ui/theme';
 
-const LANG_KEY = 'dil';
-const SOUND_KEY = 'ses';
-const RUN_KEY = 'yarim';
-const MUSIC = { menu: 'giris', intro: 'giris', phone: 'telefon', talk: 'sorgu', end: null, duel: 'telefon' } as const;
+const LANG_KEY = 'language';
+const SOUND_KEY = 'sound';
+const RUN_KEY = 'unfinished';
+const MUSIC = { menu: 'menu', intro: 'menu', phone: 'phone', talk: 'interrogation', end: null, duel: 'phone' } as const;
 const PLAYABLE = CASES.filter((c) => c.file);
 // The first case keeps the key it was released with.
-const storeKey = (id: string) => (id === 'asansor' ? 'sonlar' : `sonlar_${id}`);
+const storeKey = (id: string) => (id === 'elevator' ? 'endings' : `endings_${id}`);
 // Phones carry the fonts inside the app; only the browser has to fetch them.
 const WEB_FONTS: Record<string, number> = Platform.OS === 'web' ? { BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold } : {};
 
@@ -40,7 +40,7 @@ export default function App() {
 function Game() {
   useFonts(WEB_FONTS);
   const [screen, setScreen] = useState<'menu' | 'intro' | 'phone' | 'talk' | 'end' | 'duel'>('menu');
-  const [caseId, setCaseId] = useState('asansor');
+  const [caseId, setCaseId] = useState('elevator');
   const [timed, setTimed] = useState(true);
   const [phone, setPhone] = useState(newPhone);
   const [talk, setTalk] = useState<Talk>(newTalk);
@@ -56,7 +56,7 @@ function Game() {
   const novice = Object.values(seen).every((e) => e.length === 0);
   const goHome = () => { setHalf(run.current); setScreen('menu'); };
   setLang(lang);
-  setCase(entry.en);
+  setCase(entry.tr);
 
   useEffect(() => {
     for (const c of PLAYABLE) {
@@ -73,7 +73,7 @@ function Game() {
       setHalf(kept);
     }).catch(() => {});
     AsyncStorage.getItem(LANG_KEY).then((l) => { if (l === 'tr' || l === 'en') choose(l); }).catch(() => {});
-    AsyncStorage.getItem(SOUND_KEY).then((v) => { if (v === 'kapali') { setSoundOn(false); setSound(false); } }).catch(() => {});
+    AsyncStorage.getItem(SOUND_KEY).then((v) => { if (v === 'off') { setSoundOn(false); setSound(false); } }).catch(() => {});
     // Sound waits until the first screen is up, so it can't hold the launch.
     const timer = setTimeout(startSound, 1200);
     return () => clearTimeout(timer);
@@ -81,7 +81,7 @@ function Game() {
   useEffect(() => { music(MUSIC[screen]); }, [screen]);
 
   const changeLang = (l: Lang) => { choose(l); AsyncStorage.setItem(LANG_KEY, l).catch(() => {}); };
-  const changeSound = (on: boolean) => { setSoundOn(on); setSound(on); AsyncStorage.setItem(SOUND_KEY, on ? 'acik' : 'kapali').catch(() => {}); };
+  const changeSound = (on: boolean) => { setSoundOn(on); setSound(on); AsyncStorage.setItem(SOUND_KEY, on ? 'on' : 'off').catch(() => {}); };
   const keep = (part: Partial<Saved>) => {
     if (!run.current) return;
     run.current = { ...run.current, ...part };
@@ -115,7 +115,7 @@ function Game() {
     setTalk(result);
     setSeen({ ...seen, [of.id]: next });
     AsyncStorage.setItem(storeKey(of.id), next.join(',')).catch(() => {});
-    play(of.file!.endings[ending].bad ? 'son_kotu' : 'son_iyi');
+    play(of.file!.endings[ending].bad ? 'ending_bad' : 'ending_good');
     setScreen('end');
   };
 

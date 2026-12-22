@@ -7,22 +7,22 @@ import { buildSet, SETS } from './sets.ts';
 
 const LIMIT = 12000;
 
-test('her vakanın kendi kapısı var, yazısı iki dilde yazılabiliyor', () => {
+test('every case has its own door, with a sign both languages can write', () => {
   for (const c of CASES) {
     const set = SETS[c.id];
     assert.ok(set, c.id);
     assert.ok(canWrite(set.sign), set.sign);
-    setLang('en');
-    setCase(c.en);
-    const en = t(set.sign);
-    if (/[A-Z]/.test(set.sign)) assert.notEqual(en, set.sign);
-    assert.ok(canWrite(en), en);
     setLang('tr');
+    setCase(c.tr);
+    const tr = t(set.sign);
+    if (/[A-Z]/.test(set.sign)) assert.notEqual(tr, set.sign);
+    assert.ok(canWrite(tr), tr);
+    setLang('en');
     setCase();
   }
 });
 
-test('sahneler hafif kalıyor', () => {
+test('scenes stay light', () => {
   for (const id of Object.keys(SETS)) {
     const { solid, glow } = buildSet(id, SETS[id].sign);
     const triangles = (solid.index!.count + glow.index!.count) / 3;

@@ -17,7 +17,7 @@ export function Menu({ half, onResume, seen, onCase, onDuel, lang, onLang, sound
     <ScrollView style={s.fill} contentContainerStyle={s.page} bounces={false} showsVerticalScrollIndicator={false}>
       <View style={s.bar}>
         <Pressable accessibilityRole="switch" accessibilityState={{ checked: sound }} onPress={() => onSound(!sound)} style={s.item}>
-          <Text maxFontSizeMultiplier={1.3} style={s.itemText}>{sound ? t('Ses açık') : t('Ses kapalı')}</Text>
+          <Text maxFontSizeMultiplier={1.3} style={s.itemText}>{sound ? t('Sound on') : t('Sound off')}</Text>
         </Pressable>
         <View style={s.langs}>
           {LANGS.map((l) => (
@@ -28,8 +28,8 @@ export function Menu({ half, onResume, seen, onCase, onDuel, lang, onLang, sound
         </View>
       </View>
       <Enter from="left" style={s.head}>
-        <Text maxFontSizeMultiplier={1.1} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header" style={[s.title, t('Polis kapıda').length > 14 && s.long]}>{t('Polis kapıda')}</Text>
-        <Text maxFontSizeMultiplier={1.3} style={s.lead}>{t('Kimin telefonunu temizleyeceksin?')}</Text>
+        <Text maxFontSizeMultiplier={1.1} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header" style={[s.title, t('Police at the door').length > 14 && s.long]}>{t('Police at the door')}</Text>
+        <Text maxFontSizeMultiplier={1.3} style={s.lead}>{t('Whose phone are you wiping?')}</Text>
       </Enter>
       <Skyline />
       <View>
@@ -40,7 +40,7 @@ export function Menu({ half, onResume, seen, onCase, onDuel, lang, onLang, sound
             if (!c.file) return null;
             const all = Object.keys(c.file.endings).length;
             const n = seen[c.id]?.length ?? 0;
-            const count = n > 0 ? t('{all} sondan {n} tanesini gördün', { all, n }) : '';
+            const count = n > 0 ? t('You have seen {n} of {all} endings', { all, n }) : '';
             return (
               <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={[t(c.title), t(c.teaser), count].filter(Boolean).join('. ')} onPress={() => onCase(c.id)} style={({ pressed }) => [s.flat, pressed && s.dim]}>
                 <View style={s.window}><CaseWindow id={c.id} order={i} still={still} /></View>
@@ -56,13 +56,13 @@ export function Menu({ half, onResume, seen, onCase, onDuel, lang, onLang, sound
       <Enter delay={350} style={s.foot}>
         {paused && (
           <Pressable accessibilityRole="button" onPress={onResume} style={({ pressed }) => [s.action, s.resume, pressed && s.dim]}>
-            <Text maxFontSizeMultiplier={1.3} style={[s.actionText, s.dark]}>{t('Kaldığın yerden devam et')}</Text>
-            <Text maxFontSizeMultiplier={1.3} style={[s.actionSub, s.dark]}>{`${t(paused.title)}. ${half.index === null ? t('Telefonu temizliyordun.') : t('Kapıda ifade veriyordun.')}`}</Text>
+            <Text maxFontSizeMultiplier={1.3} style={[s.actionText, s.dark]}>{t('Pick up where you left off')}</Text>
+            <Text maxFontSizeMultiplier={1.3} style={[s.actionSub, s.dark]}>{`${t(paused.title)}. ${half.index === null ? t('You were busy deleting things.') : t('You were at the door, explaining yourself.')}`}</Text>
           </Pressable>
         )}
         <Pressable accessibilityRole="button" onPress={onDuel} style={({ pressed }) => [s.action, s.duel, pressed && s.dim]}>
-          <Text maxFontSizeMultiplier={1.3} style={s.actionText}>{t('Arkadaşına yalan söyle')}</Text>
-          <Text maxFontSizeMultiplier={1.3} style={s.actionSub}>{t('İki kişi, tek telefon')}</Text>
+          <Text maxFontSizeMultiplier={1.3} style={s.actionText}>{t('Lie to a friend')}</Text>
+          <Text maxFontSizeMultiplier={1.3} style={s.actionSub}>{t('Two players, one phone')}</Text>
         </Pressable>
       </Enter>
     </ScrollView>

@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { araba } from '../cases/araba.ts';
-import { asansor } from '../cases/asansor.ts';
-import { dugun } from '../cases/dugun.ts';
-import { ofis } from '../cases/ofis.ts';
+import { car } from '../cases/car.ts';
+import { elevator } from '../cases/elevator.ts';
+import { wedding } from '../cases/wedding.ts';
+import { office } from '../cases/office.ts';
 import { BANK, DUEL, canWipe, duelOptions, itemOf, otherCase, pickQuestions, playable, proofs, resolve, suspicion, winner, type Round } from './duel.ts';
 import { has, newPhone } from './engine.ts';
 import type { CaseFile, PhoneState } from './types.ts';
 
-const CASES = [asansor, dugun, araba, ofis];
+const CASES = [elevator, wedding, car, office];
 const seeded = (n: number) => () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
 const pick = <T>(xs: T[], r: () => number) => xs[Math.floor(r() * xs.length)];
 
-test('her vakada tur kuracak kadar soru var, seçenekler okunuyor', () => {
+test('every case has enough questions for a round and readable options', () => {
   for (const c of CASES) {
     assert.ok(playable(c).length >= DUEL.questions, `${c.id}: ${playable(c).length}`);
     for (const q of playable(c)) {
@@ -23,21 +23,21 @@ test('her vakada tur kuracak kadar soru var, seçenekler okunuyor', () => {
   }
 });
 
-test('silinen delil yalanı kanıtlamaz, duran delil kanıtlar', () => {
-  const q = asansor.questions.find((x) => x.id === 'koltuk')!;
-  const [proof] = proofs(q, 'rifat');
-  assert.equal(resolve(q, 'rifat', { believed: false, evidence: proof }, newPhone()).outcome, 'caught');
-  assert.equal(resolve(q, 'rifat', { believed: false, evidence: proof }, { ...newPhone(), deleted: [proof] }).outcome, 'wrong');
-  assert.equal(resolve(q, 'rifat', { believed: true }, newPhone()).outcome, 'fooled');
+test('deleted evidence proves nothing, kept evidence proves the lie', () => {
+  const q = elevator.questions.find((x) => x.id === 'chair')!;
+  const [proof] = proofs(q, 'randy');
+  assert.equal(resolve(q, 'randy', { believed: false, evidence: proof }, newPhone()).outcome, 'caught');
+  assert.equal(resolve(q, 'randy', { believed: false, evidence: proof }, { ...newPhone(), deleted: [proof] }).outcome, 'wrong');
+  assert.equal(resolve(q, 'randy', { believed: true }, newPhone()).outcome, 'fooled');
 });
 
-test('silme hakkı sınırlı, banka daha pahalı', () => {
+test('wipes are limited and the bank costs more', () => {
   const p = { ...newPhone(), deleted: Array.from({ length: DUEL.wipes - 1 }, (_, i) => `x${i}`) };
   assert.ok(canWipe(p));
   assert.ok(!canWipe(p, DUEL.bankCost));
 });
 
-test('şüphesi düşük kalan kazanır', () => {
+test('the lower suspicion wins', () => {
   const r = (outcome: Round['outcome']): Round => ({ questionId: 'q', optionId: 'o', outcome });
   assert.equal(winner([r('fooled')], [r('caught')]), 0);
   assert.equal(winner([r('truth')], [r('truth')]), null);
@@ -62,14 +62,14 @@ function play(c: CaseFile, lie: number, sharp: number, r: () => number) {
 }
 const mean = (c: CaseFile, lie: number, sharp: number) => { const r = seeded(42); let n = 0; for (let i = 0; i < 300; i++) n += play(c, lie, sharp, r); return n / 300; };
 
-test('denge: yalan dikkatsiz dedektife karşı kârlı, dikkatliye karşı riskli', () => {
+test('balance: lying pays against a careless detective and backfires against a careful one', () => {
   for (const c of CASES) {
-    assert.ok(mean(c, 1, 0.1) < DUEL.start - 5, `${c.id} dikkatsiz ${mean(c, 1, 0.1)}`);
-    assert.ok(mean(c, 1, 1) > DUEL.start, `${c.id} dikkatli ${mean(c, 1, 1)}`);
+    assert.ok(mean(c, 1, 0.1) < DUEL.start - 5, `${c.id} careless ${mean(c, 1, 0.1)}`);
+    assert.ok(mean(c, 1, 1) > DUEL.start, `${c.id} careful ${mean(c, 1, 1)}`);
   }
 });
 
-test('dosyaya giren her şeyin adı var, yalanı çürüten her delil dosyaya konabiliyor', () => {
+test('everything in the case file has a name, everything that breaks a lie can go in it', () => {
   for (const c of CASES) {
     const ids = [...c.threads.flatMap((x) => x.messages), ...c.photos, ...c.notes, ...c.voices].map((x) => x.id);
     for (const id of [...ids, BANK]) assert.ok(itemOf(c, id).title && itemOf(c, id).text, id);
@@ -81,7 +81,7 @@ test('dosyaya giren her şeyin adı var, yalanı çürüten her delil dosyaya ko
   }
 });
 
-test('ikinci tur başka hikâyeyle oynanır', () => {
+test('the second round uses another story', () => {
   const ids = CASES.map((c) => c.id);
   for (const id of ids) assert.notEqual(otherCase(ids, id), id);
 });

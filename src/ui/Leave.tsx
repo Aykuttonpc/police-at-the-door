@@ -7,7 +7,7 @@ import { F, U } from './theme';
 
 export function LeaveButton({ onPress }: { onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('Vakadan çık')} onPress={onPress} style={({ pressed }) => [s.cross, pressed && s.dim]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Leave the case')} onPress={onPress} style={({ pressed }) => [s.cross, pressed && s.dim]}>
       <Text allowFontScaling={false} style={s.crossText}>✕</Text>
     </Pressable>
   );
@@ -15,14 +15,14 @@ export function LeaveButton({ onPress }: { onPress: () => void }) {
 
 /** Drawn inside the screen, because the browser build has no system alert. */
 export function LeaveAsk({ note, onStay, onLeave }: { note?: string; onStay: () => void; onLeave: () => void }) {
-  useEffect(() => { AccessibilityInfo.announceForAccessibility(t('Vakadan çıkılsın mı?')); }, []);
+  useEffect(() => { AccessibilityInfo.announceForAccessibility(t('Leave this case?')); }, []);
   return (
     <View style={s.veil} accessibilityViewIsModal onAccessibilityEscape={onStay}>
       <Enter from="pop" style={s.box}>
-        <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t('Vakadan çıkılsın mı?')}</Text>
-        <Text maxFontSizeMultiplier={1.3} style={s.body}>{note ?? t('Oyunun olduğu gibi bekler. Polis de öyle.')}</Text>
-        <Button onPress={onStay}>{t('Oyuna dön')}</Button>
-        <Button kind="danger" onPress={onLeave}>{t('Ana ekran')}</Button>
+        <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t('Leave this case?')}</Text>
+        <Text maxFontSizeMultiplier={1.3} style={s.body}>{note ?? t('Your game will wait right here. So will the cops.')}</Text>
+        <Button onPress={onStay}>{t('Keep playing')}</Button>
+        <Button kind="danger" onPress={onLeave}>{t('Main menu')}</Button>
       </Enter>
     </View>
   );

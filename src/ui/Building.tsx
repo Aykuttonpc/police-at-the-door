@@ -30,7 +30,7 @@ export function Building({ progress, height }: { progress: number; height: numbe
   const lead = stairPoint(progress);
   const tail = stairPoint(progress - 0.045);
   return (
-    <Svg width={height * (300 / 364)} height={height} viewBox="0 0 300 364" accessible accessibilityLabel={t('Polisler apartmanın merdivenini çıkıyor')}>
+    <Svg width={height * (300 / 364)} height={height} viewBox="0 0 300 364" accessible accessibilityLabel={t('Two officers climbing the stairs of the building')}>
       <Rect x={4} y={10} width={292} height={330} fill="#F2C4BC" />
       <Rect x={0} y={4} width={300} height={10} fill={C.brick} />
       <Rect x={0} y={338} width={300} height={26} fill={C.tileDeep} />
@@ -62,7 +62,7 @@ export function Building({ progress, height }: { progress: number; height: numbe
       <Rect x={127} y={280} width={38} height={54} fill="#93A5A0" /><Line x1={146} y1={280} x2={146} y2={334} stroke="#59655F" strokeWidth={2} />
       <G transform="rotate(-6 146 304)">
         <Rect x={124} y={295} width={44} height={17} fill={C.paper} />
-        <T x={146} y={307} fontSize={9.5} fontWeight="800" textAnchor="middle" fill={C.brick}>{t('ARIZALI')}</T>
+        <T x={146} y={307} fontSize={9.5} fontWeight="800" textAnchor="middle" fill={C.brick}>{t('BROKEN')}</T>
       </G>
       <Officer {...tail} />
       <Officer {...lead} />

@@ -37,7 +37,7 @@ export function DuelPhone({ file, phone, seconds, paused, dossier, onAct, onDone
   }, [paused]);
   useEffect(() => {
     if (left === 0) { buzz('door'); onDone(); }
-    else if (left === HURRY_AT) { buzz('hurry'); AccessibilityInfo.announceForAccessibility(t('{n} saniye kaldı', { n: HURRY_AT })); }
+    else if (left === HURRY_AT) { buzz('hurry'); AccessibilityInfo.announceForAccessibility(t('{n} seconds left', { n: HURRY_AT })); }
   }, [left]);
 
   const pick = (id: string) => { buzz('tap'); setPicked(picked === id ? null : id); };
@@ -51,16 +51,16 @@ export function DuelPhone({ file, phone, seconds, paused, dossier, onAct, onDone
 
   const gone = phone.deleted.length + (phone.bankRemoved ? 1 : 0);
   const status = dossier
-    ? t('Dosyada {n}/{all} delil', { n: dossier.length, all: DUEL.dossier })
-    : t('Silme hakkın: {n}', { n: DUEL.wipes - wipesUsed(phone) });
+    ? t('{n} of {all} in your file', { n: dossier.length, all: DUEL.dossier })
+    : t('Deletes left: {n}', { n: DUEL.wipes - wipesUsed(phone) });
 
   const pill = (id: string) => {
     const kept = dossier?.includes(id);
     const full = dossier ? !kept && dossier.length >= DUEL.dossier : !canWipe(phone, id === BANK ? DUEL.bankCost : 1);
-    if (full) return <Text maxFontSizeMultiplier={1.3} style={s.full}>{dossier ? t('Dosya doldu. Önce birini çıkar.') : t('Silme hakkın yetmiyor.')}</Text>;
+    if (full) return <Text maxFontSizeMultiplier={1.3} style={s.full}>{dossier ? t('Your file is full. Take something out first.') : t('You don’t have enough deletes left.')}</Text>;
     return (
       <Pressable accessibilityRole="button" onPress={() => act(id)} style={({ pressed }) => [s.pill, dossier && !kept && s.pillKeep, pressed && s.dim]}>
-        <Text maxFontSizeMultiplier={1.2} style={[s.pillText, dossier && !kept && s.dark]}>{!dossier ? t('Sil') : kept ? t('Dosyadan çıkar') : t('Dosyaya koy')}</Text>
+        <Text maxFontSizeMultiplier={1.2} style={[s.pillText, dossier && !kept && s.dark]}>{!dossier ? t('Delete') : kept ? t('Take it out') : t('Add to file')}</Text>
       </Pressable>
     );
   };
@@ -88,13 +88,13 @@ export function DuelPhone({ file, phone, seconds, paused, dossier, onAct, onDone
     <View style={s.fill}>
       <View style={[s.top, left <= HURRY_AT && s.hot]}>
         <Text maxFontSizeMultiplier={1.2} style={s.status}>{status}</Text>
-        <Pulse beat={left} on={left <= HURRY_AT}><Text maxFontSizeMultiplier={1.2} style={[s.time, left <= HURRY_AT && s.timeHot]}>{span(`${Math.floor(Math.max(0, left) / 60)}.${String(Math.max(0, left) % 60).padStart(2, '0')}`)}</Text></Pulse>
+        <Pulse beat={left} on={left <= HURRY_AT}><Text maxFontSizeMultiplier={1.2} style={[s.time, left <= HURRY_AT && s.timeHot]}>{span(`${Math.floor(Math.max(0, left) / 60)}:${String(Math.max(0, left) % 60).padStart(2, '0')}`)}</Text></Pulse>
         <LeaveButton onPress={onLeave} />
       </View>
       {app === null ? (
         <ScrollView contentContainerStyle={s.home}>
           <View style={s.grid}>
-            {ORDER.filter((a) => a !== 'banka' || !phone.bankRemoved).map((a) => (
+            {ORDER.filter((a) => a !== 'bank' || !phone.bankRemoved).map((a) => (
               <Pressable key={a} accessibilityRole="button" accessibilityLabel={t(NAMES[a])} onPress={() => { buzz('tap'); setApp(a); }} style={({ pressed }) => [s.icon, pressed && s.dim]}>
                 <AppIcon id={a} />
                 <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={s.iconText}>{t(NAMES[a])}</Text>
@@ -103,49 +103,49 @@ export function DuelPhone({ file, phone, seconds, paused, dossier, onAct, onDone
           </View>
           <View style={s.foot}>
             <Text maxFontSizeMultiplier={1.3} style={s.tip}>
-              {!dossier ? t('Hepsini silemezsin. Hangi yalanı söyleyeceğine karar ver, onu çürüteni sil.')
-                : gone ? t('Bu telefondan {n} şey silinmiş. Ne olduğunu o biliyor, sen bilmiyorsun.', { n: gone })
-                : t('Bu telefondan hiçbir şey silinmemiş. Ya çok dürüst ya çok rahat.')}
+              {!dossier ? t('You can’t delete it all. Pick your lies, then delete what gives them away.')
+                : gone ? t('Things deleted from this phone: {n}. The suspect knows what. You don’t.', { n: gone })
+                : t('Nothing was deleted from this phone. Very honest, or very relaxed.')}
             </Text>
-            <Button onPress={onDone}>{dossier ? t('Sorguya geç') : t('Telefon hazır')}</Button>
+            <Button onPress={onDone}>{dossier ? t('Start questioning') : t('The phone is ready')}</Button>
           </View>
         </ScrollView>
       ) : (
         <Enter key={`${app}-${thread}`} from={thread ? 'right' : 'pop'} style={s.app}>
           <View style={s.bar}>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('Geri')} onPress={back} style={s.back}><Text allowFontScaling={false} style={s.backText}>‹</Text></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('Back')} onPress={back} style={s.back}><Text allowFontScaling={false} style={s.backText}>‹</Text></Pressable>
             <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" numberOfLines={1} style={s.barTitle}>{t(chat ? chat.name : NAMES[app])}</Text>
           </View>
           <ScrollView key={thread ?? app} ref={list} contentContainerStyle={s.list}>
             {chat && chat.messages.map((m) => (
-              <Fold key={m.id} gone={!has(phone, m.id)} gap={10} style={m.from === 'ben' ? s.mineWrap : s.theirWrap}>
-                <Pressable accessibilityRole="button" accessibilityState={{ selected: picked === m.id }} onPress={() => pick(m.id)} style={[s.bubble, m.from === 'ben' ? s.mine : s.their, mark(m.id)]}>
-                  {m.from !== 'ben' && chat.group && <Text maxFontSizeMultiplier={1.3} style={s.who}>{t(m.from)}</Text>}
+              <Fold key={m.id} gone={!has(phone, m.id)} gap={10} style={m.from === 'me' ? s.mineWrap : s.theirWrap}>
+                <Pressable accessibilityRole="button" accessibilityState={{ selected: picked === m.id }} onPress={() => pick(m.id)} style={[s.bubble, m.from === 'me' ? s.mine : s.their, mark(m.id)]}>
+                  {m.from !== 'me' && chat.group && <Text maxFontSizeMultiplier={1.3} style={s.who}>{t(m.from)}</Text>}
                   <Text maxFontSizeMultiplier={1.4} style={s.msg}>{t(m.text)}</Text>
                   <Text maxFontSizeMultiplier={1.2} style={s.when}>{when(m.time)}</Text>
                 </Pressable>
                 {picked === m.id && pill(m.id)}
               </Fold>
             ))}
-            {chat && here(chat.messages).length === 0 && none(t('Mesaj yok'))}
-            {!chat && app === 'mesajlar' && file.threads.map((x) => {
+            {chat && here(chat.messages).length === 0 && none(t('No messages'))}
+            {!chat && app === 'messages' && file.threads.map((x) => {
               const last = here(x.messages).at(-1);
               return (
                 <Pressable key={x.id} accessibilityRole="button" onPress={() => { setPicked(null); setThread(x.id); }} style={s.row}>
                   <View style={[s.avatar, { backgroundColor: x.color }]}><Text allowFontScaling={false} style={s.avatarText}>{t(x.name)[0]}</Text></View>
                   <View style={s.fill}>
                     <Text maxFontSizeMultiplier={1.3} style={s.rowTitle}>{t(x.name)}</Text>
-                    <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={s.rowSub}>{last ? t(last.text) : t('Mesaj yok')}</Text>
+                    <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={s.rowSub}>{last ? t(last.text) : t('No messages')}</Text>
                   </View>
                 </Pressable>
               );
             })}
-            {app === 'fotograflar' && (
+            {app === 'photos' && (
               <>
-                {photos.length === 0 && none(t('Fotoğraf yok'))}
+                {photos.length === 0 && none(t('No photos'))}
                 {open && (
                   <Enter key={open.id} from="pop" style={s.photoOpen}>
-                    <Pressable accessibilityRole="button" accessibilityLabel={t('Fotoğrafı kapat')} onPress={() => pick(open.id)}><PhotoArt of={file.id} id={open.id} size={Math.min(width - 60, 260)} /></Pressable>
+                    <Pressable accessibilityRole="button" accessibilityLabel={t('Close the photo')} onPress={() => pick(open.id)}><PhotoArt of={file.id} id={open.id} size={Math.min(width - 60, 260)} /></Pressable>
                     <Text maxFontSizeMultiplier={1.3} style={s.rowTitle}>{t(open.title)}</Text>
                     <Text maxFontSizeMultiplier={1.4} style={s.msg}>{t(open.detail)}</Text>
                     {pill(open.id)}
@@ -160,9 +160,9 @@ export function DuelPhone({ file, phone, seconds, paused, dossier, onAct, onDone
                 </View>
               </>
             )}
-            {app === 'notlar' && (notes.length ? file.notes.map((x) => card(x.id, t(x.title), t(x.body))) : none(t('Not yok')))}
-            {app === 'sesler' && (voices.length ? file.voices.map((x) => card(x.id, `${t(x.from)}, ${span(x.length)}`, t(x.text))) : none(t('Ses kaydı yok')))}
-            {app === 'banka' && (
+            {app === 'notes' && (notes.length ? file.notes.map((x) => card(x.id, t(x.title), t(x.body))) : none(t('No notes')))}
+            {app === 'voices' && (voices.length ? file.voices.map((x) => card(x.id, `${t(x.from)}, ${span(x.length)}`, t(x.text))) : none(t('No voice messages')))}
+            {app === 'bank' && (
               <>
                 <Text maxFontSizeMultiplier={1.3} style={s.balance}>{t(file.balance)}</Text>
                 {file.bank.map((b) => (
@@ -171,7 +171,7 @@ export function DuelPhone({ file, phone, seconds, paused, dossier, onAct, onDone
                     <Text maxFontSizeMultiplier={1.2} style={s.amount}>{t(b.amount)}</Text>
                   </View>
                 ))}
-                <Text maxFontSizeMultiplier={1.4} style={s.rowSub}>{dossier ? t('Hesap dosyaya bütün olarak girer, tek delil sayılır.') : t('Bankayı silmek {n} hak yer.', { n: DUEL.bankCost })}</Text>
+                <Text maxFontSizeMultiplier={1.4} style={s.rowSub}>{dossier ? t('The whole account goes in your file as one thing.') : t('Removing the bank app uses up {n} deletes.', { n: DUEL.bankCost })}</Text>
                 {pill(BANK)}
               </>
             )}

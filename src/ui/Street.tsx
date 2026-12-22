@@ -33,8 +33,8 @@ function Wash({ color, id, d }: { color: string; id: string; d: string }) {
 export function SirenWash({ red, blue }: Siren) {
   return (
     <View style={[StyleSheet.absoluteFill, s.still]}>
-      <Animated.View style={[StyleSheet.absoluteFill, { opacity: red }]}><Wash id="kirmizi" color={U.siren} d="M18 100 L0 62 V0 H52 L30 100 Z" /></Animated.View>
-      <Animated.View style={[StyleSheet.absoluteFill, { opacity: blue }]}><Wash id="mavi" color="#4FA3FF" d="M24 100 L46 0 H100 V72 L36 100 Z" /></Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: red }]}><Wash id="red" color={U.siren} d="M18 100 L0 62 V0 H52 L30 100 Z" /></Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: blue }]}><Wash id="blue" color="#4FA3FF" d="M24 100 L46 0 H100 V72 L36 100 Z" /></Animated.View>
     </View>
   );
 }

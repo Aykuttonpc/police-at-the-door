@@ -66,8 +66,8 @@ export function Interrogation({ file, phone, novice, from, onProgress, onLeave, 
   return (
     <View style={s.fill}>
       <View style={s.top}>
-        <View style={s.meter} accessible accessibilityLabel={t('Şüphe yüzde {n}', { n: talk.suspicion })}>
-          <Text maxFontSizeMultiplier={1.2} style={s.meterText}>{t('Şüphe')}</Text>
+        <View style={s.meter} accessible accessibilityLabel={t('Suspicion {n} percent', { n: talk.suspicion })}>
+          <Text maxFontSizeMultiplier={1.2} style={s.meterText}>{t('Suspicion')}</Text>
           <View style={s.track}>
             <Fill part={talk.suspicion / 100} style={[s.level, { backgroundColor: talk.suspicion >= ARREST_AT ? U.siren : U.lamp }]} />
             <View style={[s.limit, { left: `${ARREST_AT}%` }]} />
@@ -78,11 +78,11 @@ export function Interrogation({ file, phone, novice, from, onProgress, onLeave, 
       <ScrollView ref={scroll} contentContainerStyle={s.page} indicatorStyle="white" onContentSizeChange={() => scroll.current?.flashScrollIndicators?.()}>
         <Animated.View style={[s.scene, jolt.shake]}><Scene flat={<DoorScene of={file.id} mood={mood} width={sceneWidth} />}>{(ready) => <DoorScene3D of={file.id} mood={mood} height={Math.max(160, height * 0.27)} still={still} onReady={ready} />}</Scene><Animated.View style={[StyleSheet.absoluteFill, s.glow, jolt.glow]} /></Animated.View>
         {novice && index === 0 && !given && (
-          <Text maxFontSizeMultiplier={1.3} style={s.tip}>{t('Şüphe beyaz çizgiyi geçerse karakola gidersin. Söylediklerin telefonda kalanlarla uyuşsun.')}</Text>
+          <Text maxFontSizeMultiplier={1.3} style={s.tip}>{t('If suspicion passes the white line, you’re going to the station. Keep your story in line with what’s still on the phone.')}</Text>
         )}
         <Enter key={`${index}-${given ? 1 : 0}`} from={given ? 'pop' : 'up'} style={s.say}>
-          <Text maxFontSizeMultiplier={1.2} style={s.name}>{t('Komiser Selma')}</Text>
-          {given && <Text maxFontSizeMultiplier={1.4} style={s.mine}>{t('Sen: {text}', { text: t(given.option.text) })}</Text>}
+          <Text maxFontSizeMultiplier={1.2} style={s.name}>{t('Detective Sloane')}</Text>
+          {given && <Text maxFontSizeMultiplier={1.4} style={s.mine}>{t('You: {text}', { text: t(given.option.text) })}</Text>}
           <Text maxFontSizeMultiplier={1.4} style={s.speech}>{given ? t(given.verdict.reply) : t(opened.text, { n: opened.n ?? 0 })}</Text>
         </Enter>
         {evidence && (
@@ -95,10 +95,10 @@ export function Interrogation({ file, phone, novice, from, onProgress, onLeave, 
           <>
             {given && given.verdict.delta !== 0 && (
               <Text maxFontSizeMultiplier={1.3} style={given.verdict.delta > 0 ? s.worse : s.better}>
-                {given.verdict.delta > 8 ? t('Şüphesi arttı.') : given.verdict.delta > 0 ? t('Biraz şüphelendi.') : t('Biraz ikna oldu.')}
+                {given.verdict.delta > 8 ? t('She trusts you less.') : given.verdict.delta > 0 ? t('She’s a little suspicious.') : t('She believes you a little more.')}
               </Text>
             )}
-            <Button onPress={collapsed ? () => onEnd(talk) : next}>{t('Devam')}</Button>
+            <Button onPress={collapsed ? () => onEnd(talk) : next}>{t('Continue')}</Button>
           </>
         ) : (
           question.options(phone, opened.talk).map((o, i) => (

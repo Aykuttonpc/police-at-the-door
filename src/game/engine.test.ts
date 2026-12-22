@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { asansor } from '../cases/asansor.ts';
+import { elevator } from '../cases/elevator.ts';
 import { CASES } from '../cases/index.ts';
 import { answer, deletable, has, isOver, newPhone, nextIndex, newTalk, openQuestion } from './engine.ts';
 import type { PhoneState, Talk } from './types.ts';
 
-const { questions: QUESTIONS, evidence: EVIDENCE, endingOf } = asansor;
-const DELETABLE = deletable(asansor);
+const { questions: QUESTIONS, evidence: EVIDENCE, endingOf } = elevator;
+const DELETABLE = deletable(elevator);
 type EndingId = string;
 type FavorId = string;
 const phone = (deleted: string[] = [], favor: FavorId | null = null, bankRemoved = false): PhoneState => ({ deleted, favor, bankRemoved });
@@ -16,7 +16,7 @@ function outcomes(p: PhoneState) {
   const count: Partial<Record<EndingId, number>> = {};
   let total = 0;
   const walk = (i: number, t: Talk) => {
-    if (isOver(asansor, t, i)) {
+    if (isOver(elevator, t, i)) {
       const e = endingOf(t);
       count[e] = (count[e] ?? 0) + 1;
       total++;
@@ -24,25 +24,25 @@ function outcomes(p: PhoneState) {
     }
     const opened = openQuestion(QUESTIONS[i], p, t);
     if (opened.evidence) assert.ok(EVIDENCE[opened.evidence], opened.evidence);
-    if (isOver(asansor, opened.talk, i)) return walk(i, opened.talk);
+    if (isOver(elevator, opened.talk, i)) return walk(i, opened.talk);
     for (const o of QUESTIONS[i].options(p, opened.talk)) {
       const r = answer(o, p, opened.talk);
       if (r.verdict.evidence) {
         assert.ok(EVIDENCE[r.verdict.evidence], r.verdict.evidence);
-        assert.ok(has(p, r.verdict.evidence), `${o.id} silinmiş delili gösteriyor: ${r.verdict.evidence}`);
+        assert.ok(has(p, r.verdict.evidence), `${o.id} points at deleted evidence: ${r.verdict.evidence}`);
       }
-      walk(nextIndex(asansor, i, p, r.talk), r.talk);
+      walk(nextIndex(elevator, i, p, r.talk), r.talk);
     }
   };
   walk(0, newTalk());
   return { count, total };
 }
 
-const free = (c: Partial<Record<EndingId, number>>) => (c.yirttin ?? 0) + (c.bacanak ?? 0) + (c.ortak ?? 0) + (c.hikmet ?? 0) + (c.iade ?? 0);
-const key = ['r2', 'k1', 'n_bahane', 'c1', 'v_rifat', 'p_selfie', 'p_fatura', 'x1', 'x2', 'x3', 'x4', 's4'];
+const free = (c: Partial<Record<EndingId, number>>) => (c.got_away ?? 0) + (c.brother_in_law ?? 0) + (c.shared ?? 0) + (c.howard ?? 0) + (c.returned ?? 0);
+const key = ['r2', 'k1', 'n_excuses', 'c1', 'v_randy', 'p_selfie', 'p_invoice', 'x1', 'x2', 'x3', 'x4', 's4'];
 const keep = (...ids: string[]) => key.filter((k) => !ids.includes(k));
 
-test('kimlikler tekil', () => {
+test('ids are unique', () => {
   for (const { file } of CASES) {
     if (!file) continue;
     const ids = deletable(file);
@@ -51,50 +51,50 @@ test('kimlikler tekil', () => {
   }
 });
 
-test('hiçbir şey silmeyen yalan söyleyerek kurtulamaz', () => {
+test('nobody lies their way out with a full phone', () => {
   const { count, total } = outcomes(newPhone());
-  assert.equal(free(count) - (count.hikmet ?? 0), 0);
-  assert.ok((count.hikmet ?? 0) / total < 0.06);
-  assert.ok(count.itiraf);
+  assert.equal(free(count) - (count.howard ?? 0), 0);
+  assert.ok((count.howard ?? 0) / total < 0.06);
+  assert.ok(count.confession);
 });
 
-test('her şeyi silen kurtulamaz', () => {
-  for (const f of [null, 'rifat', 'grup', 'sevgi', 'cemil'] as const) {
+test('wiping everything does not work', () => {
+  for (const f of [null, 'randy', 'group', 'sandra', 'carl'] as const) {
     const all = [...DELETABLE, ...(f ? [`fav_${f}`] : [])];
     const { count, total } = outcomes(phone(all, f, true));
     assert.ok(free(count) / total < 0.05, `${f}: ${JSON.stringify(count)}`);
   }
 });
 
-test('doğru delilleri silen her sona ulaşabilir', () => {
+test('deleting the right evidence opens every ending', () => {
   const seen = new Set<string>();
   const runs: [string, PhoneState][] = [
-    ['ikramiye', phone(key, null, true)],
-    ['sevgi', phone([...key, 'fav_sevgi'], 'sevgi', true)],
-    ['rifat', phone([...key, 'fav_rifat'], 'rifat', true)],
-    ['ortak', phone(key, 'grup', true)],
-    ['hikmet, uygulama silindi', phone(keep('x1', 'x2', 'x3', 'x4'), 'cemil', true)],
-    ['hikmet, banka duruyor', phone(keep('x1', 'x2', 'x3', 'x4'), 'grup')],
-    ['bacanak', phone(key.filter((k) => k !== 'v_rifat'), null, true)],
+    ['bonus', phone(key, null, true)],
+    ['sandra', phone([...key, 'fav_sandra'], 'sandra', true)],
+    ['randy', phone([...key, 'fav_randy'], 'randy', true)],
+    ['shared', phone(key, 'group', true)],
+    ['howard, app deleted', phone(keep('x1', 'x2', 'x3', 'x4'), 'carl', true)],
+    ['howard, bank kept', phone(keep('x1', 'x2', 'x3', 'x4'), 'group')],
+    ['brother_in_law', phone(key.filter((k) => k !== 'v_randy'), null, true)],
   ];
   for (const [name, p] of runs) {
     const { count, total } = outcomes(p);
     Object.keys(count).forEach((k) => seen.add(k));
     const share = free(count) / total;
-    console.log(name, count, `kurtulma %${Math.round(share * 100)}`);
-    assert.ok(share > 0.1 && share < 0.8, `${name} dengesiz: ${share}`);
+    console.log(name, count, `${Math.round(share * 100)}% walk`);
+    assert.ok(share > 0.1 && share < 0.8, `${name} is off balance: ${share}`);
   }
-  assert.equal(seen.size, Object.keys(asansor.endings).length);
+  assert.equal(seen.size, Object.keys(elevator.endings).length);
 });
 
-test('gönderilen mesaj silinmezse aleyhe delil olur', () => {
-  const q = QUESTIONS.find((x) => x.id === 'koltuk')!;
-  const pick = (p: PhoneState) => answer(q.options(p, newTalk()).find((o) => o.id === 'rifat')!, p, newTalk()).verdict.delta;
-  assert.ok(pick(phone(key, 'rifat', true)) > 0);
-  assert.ok(pick(phone([...key, 'fav_rifat'], 'rifat', true)) < 0);
+test('a favor text left on the phone counts against you', () => {
+  const q = QUESTIONS.find((x) => x.id === 'chair')!;
+  const pick = (p: PhoneState) => answer(q.options(p, newTalk()).find((o) => o.id === 'randy')!, p, newTalk()).verdict.delta;
+  assert.ok(pick(phone(key, 'randy', true)) > 0);
+  assert.ok(pick(phone([...key, 'fav_randy'], 'randy', true)) < 0);
 });
 
-test('mesaj silinirse şantaj sorusu gelmez, Hikmet Bey yakalanamaz', () => {
+test('without the texts the blackmail question never comes and Howard walks', () => {
   const { count } = outcomes(phone(key, null, true));
-  assert.ok(!count.hikmet && !count.ikisi);
+  assert.ok(!count.howard && !count.both);
 });
