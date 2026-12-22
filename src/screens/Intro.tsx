@@ -1,0 +1,54 @@
+import { Press as Pressable, Enter, useStill } from '../ui/motion';
+import { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import type { CaseFile } from '../game/types';
+import { t } from '../i18n';
+import { ClimbScene } from '../three/ClimbScene';
+import { Scene } from '../three/Scene';
+import { Album } from '../ui/Album';
+import { arrivalOf } from '../ui/Art';
+import { Building } from '../ui/Building';
+import { Button } from '../ui/Button';
+import { F, U } from '../ui/theme';
+
+type Props = { file: CaseFile; found: string[]; onBack: () => void; onStart: (timed: boolean) => void };
+
+export function Intro({ file, found, onBack, onStart }: Props) {
+  const still = useStill();
+  const { height } = useWindowDimensions();
+  const Arrival = arrivalOf(file.id);
+  const [climb, setClimb] = useState(0.06);
+  useEffect(() => {
+    if (still) return;
+    const timer = setInterval(() => setClimb((c) => (c >= 0.98 ? 0.06 : c + 0.004)), 90);
+    return () => clearInterval(timer);
+  }, [still]);
+  const tall = Math.min(360, Math.max(200, height * 0.34));
+  return (
+    <ScrollView style={s.fill} contentContainerStyle={s.page} bounces={false}>
+      <Pressable accessibilityRole="button" onPress={onBack} style={s.back}><Text maxFontSizeMultiplier={1.3} style={s.backText}>{t('Tüm vakalar')}</Text></Pressable>
+      <View style={s.art} accessible>
+        {Arrival ? <Arrival progress={climb} height={tall} /> : <Scene flat={<Building progress={climb} height={tall} />}>{(ready) => <ClimbScene progress={climb} height={tall} still={still} onReady={ready} />}</Scene>}
+      </View>
+      <Enter from="stamp" delay={120}><Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t(file.title)}</Text></Enter>
+      {file.intro.map((line, i) => <Enter key={line} delay={220 + i * 90}><Text maxFontSizeMultiplier={1.4} style={s.body}>{t(line)}</Text></Enter>)}
+      <Enter delay={420} style={s.actions}>
+        <Button onPress={() => onStart(true)}>{t('Telefonu aç')}</Button>
+        <Button kind="plain" onPress={() => onStart(false)}>{t('Süresiz oyna')}</Button>
+      </Enter>
+      <View style={s.album}><Album key={file.id} file={file} found={found} folded /></View>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  fill: { flex: 1 },
+  page: { flexGrow: 1, padding: 22, paddingTop: 6, paddingBottom: 28, justifyContent: 'center', maxWidth: 520, width: '100%', alignSelf: 'center' },
+  art: { alignItems: 'center', marginBottom: 14 },
+  title: { fontFamily: F.title, fontSize: 46, lineHeight: 49, color: U.paper },
+  body: { fontSize: 17, lineHeight: 25, color: U.soft, marginTop: 10 },
+  actions: { gap: 10, marginTop: 22 },
+  back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  backText: { fontSize: 16, color: U.haze, textDecorationLine: 'underline' },
+  album: { marginTop: 22 },
+});

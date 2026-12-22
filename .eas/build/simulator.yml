@@ -1,0 +1,33 @@
+build:
+  name: Simulator launch check
+  steps:
+    - eas/build
+    - eas/start_ios_simulator
+    - eas/install_maestro
+    - run:
+        name: Launch and record
+        command: |
+          mkdir -p proof
+          xcrun simctl list runtimes
+          APP=$(find ios/build -maxdepth 6 -name '*.app' -path '*iphonesimulator*' | head -1)
+          echo "APP=$APP"
+          xcrun simctl install booted "$APP"
+          (xcrun simctl launch --console-pty booted com.poliskapida.app > proof/console.txt 2>&1 &)
+          for s in 5 15 30; do sleep 10; xcrun simctl io booted screenshot proof/$s.png || true; done
+          export PATH="$PATH:$HOME/.maestro/bin"
+          maestro test .maestro/launch.yaml > proof/maestro.txt 2>&1 || echo 'TAP TEST FAILED'; tail -60 proof/maestro.txt
+          xcrun simctl io booted screenshot proof/last.png || true
+          PID=$(pgrep -f 'PolisKapda.app/PolisKapda' | head -1)
+          echo "PID=$PID"
+          [ -n "$PID" ] && sample "$PID" 3 -file proof/sample.txt > /dev/null 2>&1 || true
+          xcrun simctl spawn booted log show --last 3m --style compact --predicate 'process == "PolisKapda"' > proof/log.txt 2>&1 || true
+          find ~/Library/Logs/DiagnosticReports -name 'PolisKapda*' -exec cp {} proof/ \; || true
+          echo '--- console'; tail -c 6000 proof/console.txt
+          echo '--- js/errors'; grep -iE 'error|exception|fatal|javascript|splash' proof/log.txt | head -60 || true
+          echo '--- sound'; grep -iE 'timeControlStatus=|setCategory|AVAudioSession' proof/log.txt | cut -c1-260 | awk 'NR<=40' || true
+          tar czf proof.tgz proof
+    - eas/upload_artifact:
+        name: Upload proof
+        inputs:
+          type: build-artifact
+          path: proof.tgz

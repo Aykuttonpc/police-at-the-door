@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Polis Kapıda",
+    "NSPhotoLibraryAddUsageDescription": "Son kartını fotoğraflarına kaydetmek için."
+  },
+  "android": {
+    "app_name": "Polis Kapıda"
+  }
+}

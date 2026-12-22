@@ -1,0 +1,43 @@
+/** Where to look for each ending. A hint names a clue, never the winning answers. */
+export const HINTS: Record<string, Record<string, string>> = {
+  asansor: {
+    yirttin: 'Tek bir hikâye seç. Telefonun da aynı hikâyeyi anlatsın. Kimsenin adını verme.',
+    karakol: 'Rıfat’a yazdığın itirafı telefonda unut.',
+    bacanak: 'Rıfat komşuyu o koltuğa parayla oturtmuş. Sana bir iyilik borcu var.',
+    ortak: 'Kutunun etiketindeki ada bir daha bak. Koltuk belki hiç senin olmadı.',
+    iade: 'Koltuğun garantisi daha bitmedi. Asansörün parçası da rafta bekliyor.',
+    hikmet: 'Kasaya senden önce biri uzanmış. Defter de biliyor, Cemil de. İkisini de susturma.',
+    ikisi: 'Şantajcının dizleri ağrıyor. Önce onun adını ver, sonra kendininkini.',
+    itiraf: 'Bir şeyi hiç denemedin: doğruyu söylemek.',
+  },
+  dugun: {
+    yirttin: 'Kuğuyu aylarca para biriktirip aldın. Derya da öyle bilsin.',
+    sagdic: 'Kuğuyu teslim alan Volkan. Mağaza da öyle yazmış. Ondan bir iyilik daha iste.',
+    ortak: 'Teslimat etiketinde bir kişinin adı yok. “Benim kuğum” demeyi bırak.',
+    ferdi: 'Torba bir ara Ferdi’nin kabinine girmiş. Çikolatanın izini silme.',
+    ikisi: 'Çikolatayı torbaya kim koydu, onu söyle. Sonra kuğuyu anlat.',
+    balayi: 'Derya dokuz yaşındayken bir sırada beklemiş. O mesajı sakla. Kapıyı çalarsa aç.',
+    itiraf: 'Kuğu odanın ortasında duruyor. Belki de saklamayı bırakmalısın.',
+    karakol: 'Volkan’a kuğuyu neyle aldığını yazmıştın. O mesajı telefonda bırak.',
+  },
+  araba: {
+    yirttin: 'Torpidodaki kartı oku. Suçu el freni de üstlenebilir.',
+    cenk: 'Cenk arabayı her gece alıyormuş. Kendi yazmış, sesli de anlatmış.',
+    eser: 'Havuzdaki araba kazadır. Üstünde dantel varsa belki sanattır.',
+    sigorta: 'Çalıntı ihbarının saatine bak. Sen daha arabaya binmemiştin.',
+    yonetici: 'Havuzun kapısı kilitliymiş. Peki her gece on birde kim yüzüyor?',
+    aile: 'Çekiciyi kim aramış? Önce onu söyle, sonra kendi turunu anlat.',
+    itiraf: 'Araba havuzda. Doğruyu söylesen daha ne kadar batabilir?',
+    karakol: 'Cenk’e “aldım” diye yazdın. O mesajı telefonda bırak.',
+  },
+  ofis: {
+    yirttin: 'Oylar telefonla geldi. Rahmi Usta’dan bir iyilik iste, sonra izini sil.',
+    ortak: 'Pastada senin adın yazmıyor. Kimin yazıyor?',
+    yazici: 'Can Yazıcı’yı kimse görmemiş. Masasında ne olduğunu komiser de görmesin.',
+    hayalet: 'Berrin Hanım’ın iş teklifini sakla. O listeyi savun. Utangaç ol.',
+    berrin: 'Rahmi Usta altı yıldır emekli, maaşı hâlâ yatıyor. Kime, onu sor.',
+    ikisi: 'Can Yazıcı’yı kim uydurdu, onu söyle. Sonra pusulaları kim doldurdu, onu.',
+    itiraf: 'On iki pusulada da senin el yazın var. Kabul etmek de bir yol.',
+    karakol: 'Efe’ye on iki pusulayı kimin doldurduğunu yazdın. O mesajı telefonda bırak.',
+  },
+};

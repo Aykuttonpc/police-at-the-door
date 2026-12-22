@@ -1,0 +1,316 @@
+import { Press as Pressable, Enter, Fill } from '../ui/motion';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { CASES } from '../cases';
+import { BANK, DUEL, duelOptions, itemOf, otherCase, pickQuestions, resolve, suspicion, winner, type Call, type Round } from '../game/duel';
+import { has, newPhone, newTalk, openQuestion } from '../game/engine';
+import type { CaseFile, Option, PhoneState, Question } from '../game/types';
+import { setCase, t } from '../i18n';
+import { CaseArt } from '../ui/Windows';
+import { buzz } from '../ui/buzz';
+import { Button } from '../ui/Button';
+import { LeaveAsk, LeaveButton } from '../ui/Leave';
+import { F, U } from '../ui/theme';
+import { DuelPhone } from './DuelPhone';
+
+const SECONDS = 120;
+const PLAYABLE = CASES.filter((c) => c.file);
+// The next screen must not take the tap that was meant for this one.
+const SETTLE_MS = 350;
+
+type Phase = 'setup' | 'toSuspect' | 'wipe' | 'toDetective' | 'search' | 'table' | 'report' | 'result';
+const player = (n: number) => (n === 0 ? t('1. oyuncu') : t('2. oyuncu'));
+
+export function Duel({ onHome }: { onHome: () => void }) {
+  const [phase, setPhase] = useState<Phase>('setup');
+  const [ids, setIds] = useState<string[]>([]);
+  const [turn, setTurn] = useState(0);
+  const [phone, setPhone] = useState<PhoneState>(newPhone);
+  const [dossier, setDossier] = useState<string[]>([]);
+  const [asked, setAsked] = useState<Question[]>([]);
+  const [rounds, setRounds] = useState<Round[][]>([[], []]);
+  const [asking, setAsking] = useState(false);
+  const changed = useRef(0);
+
+  const entry = PLAYABLE.find((c) => c.id === ids[turn]) ?? PLAYABLE[0];
+  const file = entry.file as CaseFile;
+  setCase(entry.en);
+  const suspect = turn;
+  const detective = 1 - turn;
+
+  const settled = () => { const ok = Date.now() - changed.current >= SETTLE_MS; if (ok) changed.current = Date.now(); return ok; };
+  const go = (to: Phase) => { changed.current = Date.now(); setPhase(to); };
+  const tap = (to: Phase) => { if (settled()) { buzz('tap'); go(to); } };
+  const deal = (n: number, id: string) => {
+    setTurn(n);
+    setPhone(newPhone());
+    setDossier([]);
+    setAsked(pickQuestions(PLAYABLE.find((c) => c.id === id)!.file!, Math.random));
+    go('toSuspect');
+  };
+  const begin = (id: string) => {
+    if (!settled()) return;
+    buzz('tap');
+    setIds([id, otherCase(PLAYABLE.map((c) => c.id), id)]);
+    setRounds([[], []]);
+    deal(0, id);
+  };
+  const wipe = (id: string) => setPhone((p) => (id === BANK ? { ...p, bankRemoved: true } : { ...p, deleted: [...p.deleted, id] }));
+  const collect = (id: string) => setDossier((d) => (d.includes(id) ? d.filter((x) => x !== id) : d.length < DUEL.dossier ? [...d, id] : d));
+  const leave = () => { buzz('tap'); setAsking(true); };
+
+  return (
+    <View style={s.fill}>
+      <Enter key={`${phase}${turn}`} from="right" style={s.fill}>
+      {phase === 'setup' && <Setup onPick={begin} onBack={onHome} />}
+      {phase === 'toSuspect' && (
+        <Handover key={`h${turn}`} title={t('Telefonu {name} alsın', { name: player(suspect) })} onLeave={leave} onReady={() => tap('wipe')} button={t('Telefonu aç')}
+          lines={[t('Sen şüphelisin. Öteki oyuncu arkasını dönsün.'), ...file.intro.map((x) => t(x)), t('{n} şey silebilirsin. Sonra telefonun karıştırılacak ve sorguya çekileceksin.', { n: DUEL.wipes })]} />
+      )}
+      {phase === 'wipe' && <DuelPhone key={`w${turn}`} file={file} phone={phone} seconds={SECONDS} paused={asking} onAct={wipe} onLeave={leave} onDone={() => go('toDetective')} />}
+      {phase === 'toDetective' && (
+        <Handover key={`d${turn}`} title={t('Telefonu {name} alsın', { name: player(detective) })} onLeave={leave} onReady={() => tap('search')} button={t('Aramaya başla')}
+          lines={[t('Sen dedektifsin. Şüpheli ekrana bakmasın, sen onun yüzüne bak.'), t('Telefonu karıştır, en çok {n} delili dosyaya koy. Yalanını yalnız dosyandakiyle çürütebilirsin.', { n: DUEL.dossier })]} />
+      )}
+      {phase === 'search' && <DuelPhone key={`s${turn}`} file={file} phone={phone} dossier={dossier} seconds={SECONDS} paused={asking} onAct={collect} onLeave={leave} onDone={() => go('table')} />}
+      {phase === 'table' && (
+        <Table key={turn} file={file} phone={phone} dossier={dossier} questions={asked} suspect={suspect} detective={detective} onLeave={leave}
+          onEnd={(r) => { setRounds((all) => all.map((x, i) => (i === turn ? r : x))); go('report'); }} />
+      )}
+      {phase === 'report' && (
+        <Report file={file} phone={phone} rounds={rounds[turn]} suspect={suspect} detective={detective}
+          button={turn === 0 ? t('Rolleri değiş') : t('Kim kazandı?')}
+          onNext={() => { if (!settled()) return; buzz('tap'); if (turn === 0) deal(1, ids[1]); else go('result'); }} />
+      )}
+      {phase === 'result' && <Result rounds={rounds} onAgain={() => tap('setup')} onHome={onHome} />}
+      </Enter>
+      {asking && <LeaveAsk note={t('Arkadaşınla oynadığın oyun saklanmaz, baştan başlarsınız.')} onStay={() => setAsking(false)} onLeave={onHome} />}
+    </View>
+  );
+}
+
+function Setup({ onPick, onBack }: { onPick: (id: string) => void; onBack: () => void }) {
+  return (
+    <ScrollView contentContainerStyle={s.page}>
+      <Pressable accessibilityRole="button" onPress={onBack} style={s.back}><Text maxFontSizeMultiplier={1.3} style={s.backText}>{t('Tüm vakalar')}</Text></Pressable>
+      <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t('Arkadaşına yalan söyle')}</Text>
+      <Text maxFontSizeMultiplier={1.4} style={s.body}>{t('İki kişi, tek telefon. Biriniz delilleri siler, öbürü telefonu karıştırıp sorguya çeker. Sonra roller değişir.')}</Text>
+      <Text maxFontSizeMultiplier={1.4} style={s.body}>{t('Sonunda daha az şüpheli kalan kazanır. Eşitlikte daha çok yalan yutturan alır.')}</Text>
+      <Text maxFontSizeMultiplier={1.3} style={s.head}>{t('Hangi hikâyeyle başlayalım?')}</Text>
+      {PLAYABLE.map((c) => (
+        <Pressable key={c.id} accessibilityRole="button" onPress={() => onPick(c.id)} style={({ pressed }) => [s.case, pressed && s.dim]}>
+          <CaseArt id={c.id} size={64} />
+          <Text maxFontSizeMultiplier={1.3} style={s.caseName}>{t(c.title)}</Text>
+        </Pressable>
+      ))}
+      <Text maxFontSizeMultiplier={1.4} style={s.small}>{t('İkinci turda başka bir hikâye gelir.')}</Text>
+    </ScrollView>
+  );
+}
+
+function Handover({ title, lines, button, onReady, onLeave }: { title: string; lines: string[]; button: string; onReady: () => void; onLeave: () => void }) {
+  return (
+    <View style={s.fill}>
+      <View style={s.corner}><LeaveButton onPress={onLeave} /></View>
+      <ScrollView contentContainerStyle={[s.page, s.middle]}>
+        <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{title}</Text>
+        {lines.map((x) => <Text key={x} maxFontSizeMultiplier={1.4} style={s.body}>{x}</Text>)}
+        <Button style={s.gap} onPress={onReady}>{button}</Button>
+      </ScrollView>
+    </View>
+  );
+}
+
+type TableProps = { file: CaseFile; phone: PhoneState; dossier: string[]; questions: Question[]; suspect: number; detective: number; onLeave: () => void; onEnd: (r: Round[]) => void };
+
+/** The phone lies between the two players; both read the same screen. */
+function Table({ file, phone, dossier, questions, suspect, detective, onLeave, onEnd }: TableProps) {
+  const [rounds, setRounds] = useState<Round[]>([]);
+  const [index, setIndex] = useState(0);
+  const [given, setGiven] = useState<Option | null>(null);
+  const [objecting, setObjecting] = useState(false);
+  const scroll = useRef<ScrollView>(null);
+  const changed = useRef(Date.now());
+  const question = questions[index];
+  const opened = useMemo(() => openQuestion(question, phone, newTalk()), [question, phone]);
+  const options = useMemo(() => duelOptions(question), [question]);
+  const round = rounds[index];
+  const settled = () => { const ok = Date.now() - changed.current >= SETTLE_MS; if (ok) changed.current = Date.now(); return ok; };
+  const up = () => scroll.current?.scrollTo({ y: 0, animated: true });
+  const call = (c: Call) => {
+    if (!settled() || !given) return;
+    const r = resolve(question, given.id, c, phone);
+    buzz(r.outcome === 'caught' ? 'bad' : 'tap');
+    setRounds([...rounds, r]);
+    AccessibilityInfo.announceForAccessibility(verdict(r));
+    up();
+  };
+  const next = () => {
+    if (!settled()) return;
+    buzz('tap');
+    if (index + 1 >= questions.length) return onEnd(rounds);
+    setGiven(null);
+    setObjecting(false);
+    setIndex(index + 1);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  };
+
+  return (
+    <View style={s.fill}>
+      <View style={s.top}>
+        <Text maxFontSizeMultiplier={1.2} style={s.count}>{t('Soru {n}/{all}', { n: index + 1, all: questions.length })}</Text>
+        <LeaveButton onPress={onLeave} />
+      </View>
+      <ScrollView ref={scroll} contentContainerStyle={s.page}>
+        <Enter key={index} style={s.paper}>
+          <Text maxFontSizeMultiplier={1.2} style={s.who}>{t('Dedektif: {name}', { name: player(detective) })}</Text>
+          <Text maxFontSizeMultiplier={1.4} style={s.speech}>{t(opened.text, { n: opened.n ?? 0 })}</Text>
+        </Enter>
+        {given && (
+          <Enter from="pop" style={[s.paper, s.reply]}>
+            <Text maxFontSizeMultiplier={1.2} style={s.who}>{t('Şüpheli: {name}', { name: player(suspect) })}</Text>
+            <Text maxFontSizeMultiplier={1.4} style={s.speech}>{t(given.text)}</Text>
+          </Enter>
+        )}
+        {!given && (
+          <>
+            <Text maxFontSizeMultiplier={1.3} style={s.turn}>{t('{name}, cevabını seç ve yüksek sesle söyle.', { name: player(suspect) })}</Text>
+            {options.map((o, i) => (
+              <Enter key={`${index}-${o.id}`} delay={80 + i * 60}><Pressable accessibilityRole="button" onPress={() => { if (settled()) { buzz('tap'); setGiven(o); up(); } }} style={({ pressed }) => [s.option, pressed && s.dim]}>
+                <Text maxFontSizeMultiplier={1.4} style={s.optionText}>{t(o.text)}</Text>
+              </Pressable></Enter>
+            ))}
+          </>
+        )}
+        {given && !round && !objecting && (
+          <>
+            <Text maxFontSizeMultiplier={1.3} style={s.turn}>{t('{name}, gözlerinin içine bak. İnandın mı?', { name: player(detective) })}</Text>
+            <Button onPress={() => call({ believed: true })}>{t('İnandım')}</Button>
+            {dossier.length > 0
+              ? <Button kind="danger" onPress={() => { if (settled()) { buzz('tap'); setObjecting(true); } }}>{t('Yalan!')}</Button>
+              : <Text maxFontSizeMultiplier={1.4} style={s.small}>{t('Dosyan boş. İnanmaktan başka çaren yok.')}</Text>}
+          </>
+        )}
+        {given && !round && objecting && (
+          <>
+            <Text maxFontSizeMultiplier={1.3} style={s.turn}>{t('Hangi delil bunu çürütüyor?')}</Text>
+            {dossier.map((id) => (
+              <Pressable key={id} accessibilityRole="button" onPress={() => call({ believed: false, evidence: id })} style={({ pressed }) => [s.proof, pressed && s.dim]}><Item file={file} id={id} /></Pressable>
+            ))}
+            <Button kind="plain" onPress={() => { if (settled()) setObjecting(false); }}>{t('Vazgeçtim')}</Button>
+          </>
+        )}
+        {round && (
+          <>
+            {round.outcome === 'caught' && round.proof && <View style={s.proof}><Item file={file} id={round.proof} /></View>}
+            <Enter from="stamp"><Text maxFontSizeMultiplier={1.3} style={s.verdict}>{verdict(round)}</Text></Enter>
+            <Button onPress={next}>{index + 1 < questions.length ? t('Sıradaki soru') : t('Sorguyu bitir')}</Button>
+          </>
+        )}
+      </ScrollView>
+    </View>
+  );
+}
+
+// A believed answer stays a secret until the report.
+const verdict = (r: Round) => (r.outcome === 'caught' ? t('Yakalandı! Şüphe +{n}', { n: DUEL.caught })
+  : r.outcome === 'wrong' ? t('Bu delil onu çürütmüyor. Şüphe {n}', { n: DUEL.wrongCall })
+  : t('İnandın. Doğru muydu, sorgu bitince öğrenirsin.'));
+
+function Item({ file, id }: { file: CaseFile; id: string }) {
+  const known = file.evidence[id];
+  const x = known ? { title: known.where, text: known.text } : itemOf(file, id);
+  return (
+    <>
+      <Text maxFontSizeMultiplier={1.3} style={s.where}>{t(x.title)}</Text>
+      <Text maxFontSizeMultiplier={1.4} numberOfLines={5} style={s.quote}>{t(x.text)}</Text>
+    </>
+  );
+}
+
+type ReportProps = { file: CaseFile; phone: PhoneState; rounds: Round[]; suspect: number; detective: number; button: string; onNext: () => void };
+
+function Report({ file, phone, rounds, suspect, detective, button, onNext }: ReportProps) {
+  const fooled = rounds.filter((r) => r.outcome === 'fooled');
+  const said = (r: Round) => duelOptions(file.questions.find((q) => q.id === r.questionId)!).find((o) => o.id === r.optionId)!.text;
+  return (
+    <ScrollView contentContainerStyle={[s.page, s.middle]}>
+      <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>
+        {fooled.length === 0 ? t('{name} hiç yalan yutmadı', { name: player(detective) }) : t('{name} şu kadar yalan yuttu: {n}', { name: player(detective), n: fooled.length })}
+      </Text>
+      <Text maxFontSizeMultiplier={1.4} style={s.body}>{t('{name} için şüphe: %{n}', { name: player(suspect), n: suspicion(rounds) })}</Text>
+      {fooled.map((r) => (
+        <View key={r.questionId} style={s.paper}>
+          <Text maxFontSizeMultiplier={1.4} style={s.speech}>{t(said(r))}</Text>
+          {r.proof && (
+            <>
+              <Text maxFontSizeMultiplier={1.3} style={s.fate}>{(r.proof.startsWith(BANK) ? !phone.bankRemoved : has(phone, r.proof)) ? t('Oysa delil telefonda duruyordu:') : t('Şunu silmişti:')}</Text>
+              <View style={s.proof}><Item file={file} id={r.proof} /></View>
+            </>
+          )}
+        </View>
+      ))}
+      <Button style={s.gap} onPress={onNext}>{button}</Button>
+    </ScrollView>
+  );
+}
+
+function Result({ rounds, onAgain, onHome }: { rounds: Round[][]; onAgain: () => void; onHome: () => void }) {
+  const won = winner(rounds[0], rounds[1]);
+  const title = won === null ? t('Berabere. İkinize de güven olmaz.') : t('{name} kazandı', { name: player(won) });
+  useEffect(() => { buzz('good'); AccessibilityInfo.announceForAccessibility(title); }, []);
+  const count = (n: number, outcome: Round['outcome']) => rounds[n].filter((r) => r.outcome === outcome).length;
+  const line = (n: number) => `${t('Şüphe %{n}', { n: suspicion(rounds[n]) })}. ${t('Yutturduğu yalan: {n}. Yakalandığı: {k}.', { n: count(n, 'fooled'), k: count(n, 'caught') })}`;
+  const share = () => {
+    Share.share({ message: [t('Polis kapıda'), title, ...[0, 1].map((n) => `${player(n)}: ${line(n)}`)].join('\n') }).catch(() => {});
+  };
+  return (
+    <ScrollView contentContainerStyle={[s.page, s.middle]}>
+      <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{title}</Text>
+      {[0, 1].map((n) => (
+        <View key={n} style={s.paper}>
+          <Text maxFontSizeMultiplier={1.3} style={s.resultName}>{player(n)}</Text>
+          <View style={s.track}><Fill part={suspicion(rounds[n]) / 100} style={s.level} /></View>
+          <Text maxFontSizeMultiplier={1.4} style={s.fate}>{line(n)}</Text>
+        </View>
+      ))}
+      <Button style={s.gap} onPress={onAgain}>{t('Rövanş')}</Button>
+      <Button kind="plain" onPress={share}>{t('Paylaş')}</Button>
+      <Button kind="plain" onPress={onHome}>{t('Tüm vakalar')}</Button>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  fill: { flex: 1 },
+  dim: { opacity: 0.75 },
+  page: { flexGrow: 1, padding: 22, paddingTop: 8, paddingBottom: 32, gap: 12, maxWidth: 520, width: '100%', alignSelf: 'center' },
+  middle: { justifyContent: 'center' },
+  corner: { alignItems: 'flex-end', paddingHorizontal: 18, paddingVertical: 12 },
+  top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, paddingVertical: 12 },
+  count: { flex: 1, fontFamily: F.head, fontSize: 20, color: U.paper },
+  back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  backText: { fontSize: 16, color: U.haze, textDecorationLine: 'underline' },
+  title: { fontFamily: F.title, fontSize: 41, lineHeight: 45, color: U.paper },
+  body: { fontSize: 17, lineHeight: 25, color: U.soft },
+  small: { fontSize: 15, lineHeight: 21, color: U.haze },
+  head: { fontFamily: F.head, fontSize: 24, color: U.paper, marginTop: 10 },
+  gap: { marginTop: 10 },
+  case: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 10, backgroundColor: U.paper, borderRadius: 8 },
+  caseName: { flex: 1, fontFamily: F.head, fontSize: 22, color: U.ink },
+  resultName: { fontFamily: F.head, fontSize: 22, color: U.ink },
+  paper: { backgroundColor: U.paper, borderRadius: 8, padding: 16, gap: 8 },
+  reply: { backgroundColor: U.mine },
+  who: { fontFamily: F.head, fontSize: 18, color: U.wall },
+  speech: { fontSize: 18, lineHeight: 26, color: U.ink },
+  turn: { fontFamily: F.head, fontSize: 22, lineHeight: 28, color: U.lamp, marginTop: 6 },
+  option: { backgroundColor: U.deep, borderWidth: 1.5, borderColor: U.edge, borderRadius: 8, minHeight: 56, paddingHorizontal: 16, paddingVertical: 14, justifyContent: 'center' },
+  optionText: { color: U.paper, fontSize: 17, lineHeight: 23 },
+  proof: { backgroundColor: U.proof, borderRadius: 8, padding: 14 },
+  where: { fontSize: 14, color: U.proofInk, fontWeight: '600' },
+  quote: { fontSize: 16, lineHeight: 23, color: U.ink, marginTop: 3 },
+  verdict: { fontFamily: F.head, fontSize: 24, lineHeight: 30, color: U.paper, textAlign: 'center', marginVertical: 6 },
+  fate: { fontSize: 15, lineHeight: 21, color: U.inkSoft },
+  track: { height: 12, borderRadius: 6, backgroundColor: U.line, overflow: 'hidden' },
+  level: { height: 12, backgroundColor: U.siren },
+});

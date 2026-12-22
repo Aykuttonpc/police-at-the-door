@@ -1,0 +1,49 @@
+name: Simulator check
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.23.2, cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: node --test 'src/**/*.test.ts'
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.23.2, cache: npm }
+      - run: npm ci
+      - run: npx expo prebuild --platform ios
+      - name: Boot a simulator
+        run: |
+          UDID=$(xcrun simctl list devices available | grep -E '^ +iPhone 17 \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+      - name: Build
+        run: |
+          set -o pipefail
+          WS=$(ls -d ios/*.xcworkspace)
+          xcodebuild -workspace "$WS" -scheme "$(basename "$WS" .xcworkspace)" -configuration Release -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > xcode.log 2>&1 || { grep -E 'error:' xcode.log | head -30; tail -40 xcode.log; exit 1; }
+      - name: Play it
+        run: |
+          mkdir -p proof
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          xcrun simctl install "$UDID" "$(ls -d build/Build/Products/Release-iphonesimulator/*.app)"
+          OK=0
+          "$HOME/.maestro/bin/maestro" test .maestro/launch.yaml > proof/maestro.txt 2>&1 || OK=1
+          xcrun simctl io "$UDID" screenshot proof/last.png || true
+          cat proof/maestro.txt
+          exit $OK
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: proof, path: proof }

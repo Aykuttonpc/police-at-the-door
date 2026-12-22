@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Police at the Door",
+    "NSPhotoLibraryAddUsageDescription": "To save your ending card to your photos."
+  },
+  "android": {
+    "app_name": "Police at the Door"
+  }
+}
