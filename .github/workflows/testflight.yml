@@ -9,6 +9,8 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 75
     environment: testflight
+    env:
+      CAN_UPLOAD: ${{ secrets.ASC_KEY != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -62,10 +64,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $((100 + GITHUB_RUN_NUMBER))" ios/*/Info.plist
           WS=$(ls -d ios/*.xcworkspace)
           xcodebuild archive -workspace "$WS" -scheme "$(basename "$WS" .xcworkspace)" -configuration Release -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/app.xcarchive" > xcode.log 2>&1 || { grep -E 'error:' xcode.log | head -30; tail -40 xcode.log; exit 1; }
-      - name: Export and upload
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      - name: Export
         run: |
           cd "$RUNNER_TEMP"
           cat > export.plist <<P
@@ -79,9 +78,27 @@ jobs:
           </dict></plist>
           P
           xcodebuild -exportArchive -archivePath app.xcarchive -exportOptionsPlist export.plist -exportPath out
+      - name: Upload
+        if: env.CAN_UPLOAD == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cd "$RUNNER_TEMP"
           mv keys/AuthKey.p8 "keys/AuthKey_$ASC_KEY_ID.p8"
           API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/keys" xcrun altool --upload-app --type ios --file "$(ls out/*.ipa)" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
           echo "Build $((100 + GITHUB_RUN_NUMBER)) uploaded" >> "$GITHUB_STEP_SUMMARY"
+      # Artifacts of a public repository are open to everyone; the signed package names its owner.
+      - name: Lock the package for a manual upload
+        if: env.CAN_UPLOAD != 'true'
+        env:
+          PACKAGE_PASSWORD: ${{ secrets.PACKAGE_PASSWORD }}
+        run: |
+          [ -n "$PACKAGE_PASSWORD" ]
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in "$(ls "$RUNNER_TEMP"/out/*.ipa)" -out app.ipa.enc -pass env:PACKAGE_PASSWORD
+      - uses: actions/upload-artifact@v4
+        if: env.CAN_UPLOAD != 'true'
+        with: { name: package, path: app.ipa.enc, retention-days: 1 }
       - name: Remove signing files
         if: always()
         run: |
