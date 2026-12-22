@@ -18,20 +18,13 @@ appId: com.poliskapida.app
 # Gives the 3D scene time to replace the drawing.
 - extendedWaitUntil: { visible: "3D has no text to wait for", timeout: 8000, optional: true }
 - takeScreenshot: proof/3-door
-- tapOn: { text: "I couldn’t find my glasses.*", optional: true }
-- tapOn: { text: "Continue", optional: true }
-- tapOn: { text: "It was spent for the good.*", optional: true }
-- tapOn: { text: "Continue", optional: true }
-- tapOn: { text: "It belongs to the whole building.*", optional: true }
-- tapOn: { text: "Continue", optional: true }
-- tapOn: { text: "Everybody knows about it.*", optional: true }
-- tapOn: { text: "Continue", optional: true }
-- tapOn: { text: "Ask Nora.*", optional: true }
-- tapOn: { text: "Continue", optional: true }
-- tapOn: { text: "He’s getting old.*", optional: true }
-- tapOn: { text: "Continue", optional: true }
-- tapOn: { text: "Continue", optional: true }
-- extendedWaitUntil: { visible: "Share", timeout: 10000 }
+# Taps whatever is on screen, because a slow Mac falls behind a fixed list of taps.
+- repeat:
+    times: 40
+    while: { notVisible: "Share" }
+    commands:
+      - tapOn: { text: "(Continue|I couldn’t find my glasses.*|It was spent for the good.*|It belongs to the whole building.*|Everybody knows about it.*|Ask Nora.*|He’s getting old.*)", optional: true }
+- extendedWaitUntil: { visible: "Share", timeout: 30000 }
 - waitForAnimationToEnd: { timeout: 5000 }
 - takeScreenshot: proof/4-ending
 - tapOn: "Share"

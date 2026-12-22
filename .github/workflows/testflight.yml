@@ -27,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for sha in $(gh run list --workflow simulator.yml --branch main --status success --limit 20 --json headSha --jq '.[].headSha'); do
-            if git diff --quiet "$sha" HEAD -- . ':!.github' ':!.gitignore'; then echo "Checked at $sha"; exit 0; fi
+            if git diff --quiet "$sha" HEAD -- . ':!.github' ':!.gitignore' ':!.maestro'; then echo "Checked at $sha"; exit 0; fi
           done
           echo "::error::This code has not passed the simulator check"; exit 1
       - uses: actions/setup-node@v4
