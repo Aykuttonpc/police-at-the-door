@@ -10,3 +10,5 @@ android/
 .env*
 .claude/
 __pycache__/
+credentials.json
+credentials/
