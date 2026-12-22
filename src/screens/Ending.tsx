@@ -6,6 +6,7 @@ import { Album } from '../ui/Album';
 import { EndingArt } from '../ui/Art';
 import { Button } from '../ui/Button';
 import { Cases } from '../ui/Cases';
+import { More } from '../ui/More';
 import { ShareBox } from '../ui/ShareBox';
 import { F, U } from '../ui/theme';
 
@@ -21,6 +22,7 @@ export function Ending({ file, talk, found, onAgain, onHome, onCase }: Props) {
       <Enter from="pop" style={s.art}><EndingArt of={file.id} id={ending} width={Math.min(width - 32, 488)} /></Enter>
       <Enter from="stamp" delay={260}><Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t(file.endings[ending].title)}</Text></Enter>
       <Enter delay={420}><Text maxFontSizeMultiplier={1.4} style={s.body}>{t(file.endings[ending].body)}</Text></Enter>
+      <More file={file} found={found} />
       <ShareBox file={file} ending={ending} talk={talk} seen={found.length} />
       {caught.length > 0 && <Proofs file={file} title={t('What gave you away')} ids={caught} />}
       {helped.length > 0 && <Proofs file={file} title={t('What helped you')} ids={helped} />}

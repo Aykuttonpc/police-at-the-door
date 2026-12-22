@@ -1,8 +1,9 @@
 import { Press as Pressable, Enter, useStill } from '../ui/motion';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { CASES } from '../cases';
 import type { Saved } from '../game/save';
 import { LANGS, t, type Lang } from '../i18n';
+import { moreEndings, Pieces } from '../ui/More';
 import { Facade, SirenWash, Skyline, Street, useSiren } from '../ui/Street';
 import { CaseWindow } from '../ui/Windows';
 import { F, U } from '../ui/theme';
@@ -12,6 +13,7 @@ type Props = { half: Saved | null; onResume: () => void; seen: Record<string, st
 export function Menu({ half, onResume, seen, onCase, onDuel, lang, onLang, sound, onSound }: Props) {
   const still = useStill();
   const siren = useSiren(still);
+  const narrow = useWindowDimensions().width < 360;
   const paused = half && CASES.find((c) => c.id === half.caseId);
   return (
     <ScrollView style={s.fill} contentContainerStyle={s.page} bounces={false} showsVerticalScrollIndicator={false}>
@@ -40,13 +42,15 @@ export function Menu({ half, onResume, seen, onCase, onDuel, lang, onLang, sound
             if (!c.file) return null;
             const all = Object.keys(c.file.endings).length;
             const n = seen[c.id]?.length ?? 0;
-            const count = n > 0 ? t('You have seen {n} of {all} endings', { all, n }) : '';
+            const note = n === 0 ? t('{n} different endings', { n: all }) : n < all ? moreEndings(all - n) : t('You found all {n} endings', { n: all });
             return (
-              <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={[t(c.title), t(c.teaser), count].filter(Boolean).join('. ')} onPress={() => onCase(c.id)} style={({ pressed }) => [s.flat, pressed && s.dim]}>
+              <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={[t(c.title), t(c.teaser), note].join('. ')} onPress={() => onCase(c.id)} style={({ pressed }) => [s.flat, pressed && s.dim]}>
                 <View style={s.window}><CaseWindow id={c.id} order={i} still={still} /></View>
                 <View style={s.sill} />
+                {n < all && <View style={s.tag}><Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.tagText, narrow && s.small]}>{note}</Text></View>}
                 <Text maxFontSizeMultiplier={1.2} numberOfLines={2} style={s.name}>{t(c.title)}</Text>
-                {n > 0 && <View style={s.dots}>{Array.from({ length: all }, (_, d) => <View key={d} style={[s.dot, d < n && s.lit]} />)}</View>}
+                {n > 0 && <View style={s.pieces}><Pieces all={all} found={n} /></View>}
+                {n === all && <Text maxFontSizeMultiplier={1.2} style={s.note}>{note}</Text>}
               </Pressable>
             );
           })}
@@ -87,9 +91,11 @@ const s = StyleSheet.create({
   window: { aspectRatio: 160 / 122, borderWidth: 5, borderBottomWidth: 0, borderColor: U.ink, overflow: 'hidden' },
   sill: { height: 7, backgroundColor: U.paper, marginHorizontal: -5 },
   name: { fontFamily: F.head, fontSize: 21, lineHeight: 23, color: U.paper, marginTop: 7 },
-  dots: { flexDirection: 'row', gap: 5, marginTop: 5 },
-  dot: { width: 8, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: U.paper },
-  lit: { backgroundColor: U.lamp, borderColor: U.lamp },
+  tag: { position: 'absolute', top: -7, right: -9, backgroundColor: U.lamp, borderRadius: 4, paddingHorizontal: 9, paddingVertical: 3, transform: [{ rotate: '4deg' }] },
+  tagText: { fontFamily: F.title, fontSize: 21, lineHeight: 24, color: U.ink },
+  small: { fontSize: 17, lineHeight: 21 },
+  pieces: { marginTop: 6 },
+  note: { fontSize: 15, lineHeight: 20, color: U.haze, marginTop: 3 },
   foot: { gap: 10, paddingHorizontal: 20, paddingTop: 12 },
   action: { minHeight: 60, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 8, justifyContent: 'center' },
   resume: { backgroundColor: U.lamp },
