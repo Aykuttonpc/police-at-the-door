@@ -1,6 +1,7 @@
 import { Press as Pressable, Enter, Fill } from '../ui/motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '../ui/Text';
 import { CASES } from '../cases';
 import { BANK, DUEL, duelOptions, itemOf, otherCase, pickQuestions, resolve, suspicion, winner, type Call, type Round } from '../game/duel';
 import { has, newPhone, newTalk, openQuestion } from '../game/engine';
@@ -90,16 +91,17 @@ export function Duel({ onHome }: { onHome: () => void }) {
 }
 
 function Setup({ onPick, onBack }: { onPick: (id: string) => void; onBack: () => void }) {
+  const short = useWindowDimensions().height < 760;
   return (
-    <ScrollView contentContainerStyle={s.page}>
+    <ScrollView contentContainerStyle={[s.page, short && s.tight]}>
       <Pressable accessibilityRole="button" onPress={onBack} style={s.back}><Text maxFontSizeMultiplier={1.3} style={s.backText}>{t('All cases')}</Text></Pressable>
       <Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t('Lie to a friend')}</Text>
       <Text maxFontSizeMultiplier={1.4} style={s.body}>{t('Two players, one phone. One of you deletes the evidence. The other searches the phone and asks the questions. Then you switch.')}</Text>
       <Text maxFontSizeMultiplier={1.4} style={s.body}>{t('Whoever looks less guilty at the end wins. If it’s a tie, the better liar takes it.')}</Text>
       <Text maxFontSizeMultiplier={1.3} style={s.head}>{t('Which story first?')}</Text>
       {PLAYABLE.map((c) => (
-        <Pressable key={c.id} accessibilityRole="button" onPress={() => onPick(c.id)} style={({ pressed }) => [s.case, pressed && s.dim]}>
-          <CaseArt id={c.id} size={64} />
+        <Pressable key={c.id} accessibilityRole="button" onPress={() => onPick(c.id)} style={({ pressed }) => [s.case, short && s.low, pressed && s.dim]}>
+          <CaseArt id={c.id} size={short ? 42 : 64} />
           <Text maxFontSizeMultiplier={1.3} style={s.caseName}>{t(c.title)}</Text>
         </Pressable>
       ))}
@@ -292,6 +294,8 @@ const s = StyleSheet.create({
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   backText: { fontSize: 16, color: U.haze, textDecorationLine: 'underline' },
   title: { fontFamily: F.title, fontSize: 41, lineHeight: 45, color: U.paper },
+  tight: { paddingTop: 0, paddingBottom: 10, gap: 8 },
+  low: { padding: 6 },
   body: { fontSize: 17, lineHeight: 25, color: U.soft },
   small: { fontSize: 15, lineHeight: 21, color: U.haze },
   head: { fontFamily: F.head, fontSize: 24, color: U.paper, marginTop: 10 },

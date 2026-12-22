@@ -12,7 +12,7 @@ import { isOver, newPhone, newTalk } from './src/game/engine';
 import { NEW_PURSE, leftOf, openPurse, restock, spend, today, type Lifeline, type Purse } from './src/game/lifelines';
 import { pack, unpack, type Saved } from './src/game/save';
 import type { CaseFile, Talk } from './src/game/types';
-import { pickLang, setCase, setLang, type Lang } from './src/i18n';
+import { isLang, pickLang, setCase, setLang, type Lang } from './src/i18n';
 import { Duel } from './src/screens/Duel';
 import { Ending } from './src/screens/Ending';
 import { Interrogation } from './src/screens/Interrogation';
@@ -81,7 +81,7 @@ function Game() {
       run.current = kept;
       setHalf(kept);
     }).catch(() => {});
-    AsyncStorage.getItem(LANG_KEY).then((l) => { if (l === 'tr' || l === 'en') choose(l); }).catch(() => {});
+    AsyncStorage.getItem(LANG_KEY).then((l) => { if (isLang(l)) choose(l); }).catch(() => {});
     AsyncStorage.getItem(CLOSET_KEY).then((raw) => setCloset(openCloset(raw))).catch(() => {});
     AsyncStorage.getItem(PURSE_KEY).then((raw) => setPurse(openPurse(raw))).catch(() => {});
     AsyncStorage.getItem(SOUND_KEY).then((v) => { if (v === 'off') { setSoundOn(false); setSound(false); } }).catch(() => {});

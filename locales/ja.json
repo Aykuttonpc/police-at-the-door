@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "玄関に警察",
+    "NSPhotoLibraryAddUsageDescription": "エンディングカードを写真に保存するために使います。"
+  },
+  "android": {
+    "app_name": "玄関に警察"
+  }
+}

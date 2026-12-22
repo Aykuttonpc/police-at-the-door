@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { MathUtils, type Group } from 'three';
 import selma from '../../assets/models/detective.glb';
 import { t } from '../i18n';
+import { signFor } from './letters';
 import { useWorn, type CopLook } from '../ui/looks';
 import { dress } from './dress';
 import { buildSet, SETS } from './sets';
@@ -60,7 +61,7 @@ function Eye({ mood, still }: { mood: Mood; still: boolean }) {
 
 function Place({ of }: { of: string }) {
   const set = SETS[of] ?? SETS.elevator;
-  const sign = t(set.sign);
+  const sign = signFor(t(set.sign), set.sign);
   const made = useMemo(() => buildSet(of, sign), [of, sign]);
   useEffect(() => () => { made.solid.dispose(); made.glow.dispose(); }, [made]);
   const { sky, ambient, sun, fill } = set.look;

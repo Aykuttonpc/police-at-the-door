@@ -26,15 +26,22 @@ const WIDTHS: [number, string][] = [
   [0.7, 'mw'],
   [0.78, 'W%'],
 ];
-const wide = (c: string) => WIDTHS.find(([, set]) => set.includes(c))?.[0] ?? 0.49;
+// Scripts the title font doesn't have are drawn in the phone's own wider one.
+const FULL = /[\u1100-\u11ff\u2e80-\ud7ff\uf900-\uffef]/;
+const wide = (c: string) => WIDTHS.find(([, set]) => set.includes(c))?.[0] ?? (FULL.test(c) ? 1 : /[\u0400-\u04ff]/.test(c) ? 0.68 : 0.49);
 export const textWidth = (text: string, size: number) => [...text].reduce((n, c) => n + wide(c), 0) * size;
 
 /** Breaks text into lines, shrinking it until it fits in `max` lines. */
 export function fit(text: string, size: number, width: number, max: number): { size: number; lines: string[] } {
   const lines: string[] = [];
-  for (const word of text.split(' ')) {
+  let gap = '';
+  // Japanese and Chinese have no spaces: a line may end after any sign that no punctuation follows.
+  for (const piece of text.match(/[\u3040-\u30ff\u3400-\u9fff][。、，！？」』）…ー]*|[^\s\u3040-\u30ff\u3400-\u9fff]+|\s+/g) ?? []) {
+    if (!piece.trim()) { gap = ' '; continue; }
+    const word = piece;
     const last = lines.length - 1;
-    const longer = last < 0 ? word : `${lines[last]} ${word}`;
+    const longer = last < 0 ? word : `${lines[last]}${gap}${word}`;
+    gap = '';
     if (last >= 0 && textWidth(longer, size) <= width) lines[last] = longer;
     else lines.push(word);
   }

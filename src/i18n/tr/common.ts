@@ -11,6 +11,8 @@ export const TR: Record<string, string> = {
   'Something went wrong. Please send a screenshot of this screen.': 'Bir şey ters gitti. Bu ekranın görüntüsünü gönder.',
   'Try again': 'Yeniden dene',
 
+  Language: 'Dil',
+
   // Phone
   Messages: 'Mesajlar',
   Photos: 'Fotoğraflar',

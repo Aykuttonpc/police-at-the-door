@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Полиция у двери",
+    "NSPhotoLibraryAddUsageDescription": "Чтобы сохранить карточку концовки в фото."
+  },
+  "android": {
+    "app_name": "Полиция у двери"
+  }
+}

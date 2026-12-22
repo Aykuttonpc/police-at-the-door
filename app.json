@@ -87,7 +87,19 @@
     ],
     "locales": {
       "tr": "./locales/tr.json",
-      "en": "./locales/en.json"
+      "en": "./locales/en.json",
+      "es": "./locales/es.json",
+      "pt": "./locales/pt.json",
+      "fr": "./locales/fr.json",
+      "de": "./locales/de.json",
+      "it": "./locales/it.json",
+      "nl": "./locales/nl.json",
+      "pl": "./locales/pl.json",
+      "ru": "./locales/ru.json",
+      "id": "./locales/id.json",
+      "ja": "./locales/ja.json",
+      "ko": "./locales/ko.json",
+      "zh-Hant": "./locales/zh.json"
     },
     "extra": {
       "eas": {

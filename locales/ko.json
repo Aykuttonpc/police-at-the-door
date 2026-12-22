@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "문 앞에 경찰이 왔다",
+    "NSPhotoLibraryAddUsageDescription": "엔딩 카드를 사진에 저장하기 위해 필요합니다."
+  },
+  "android": {
+    "app_name": "문 앞에 경찰이 왔다"
+  }
+}

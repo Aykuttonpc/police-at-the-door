@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Politie aan de deur",
+    "NSPhotoLibraryAddUsageDescription": "Om je eindkaart in je foto’s te bewaren."
+  },
+  "android": {
+    "app_name": "Politie aan de deur"
+  }
+}

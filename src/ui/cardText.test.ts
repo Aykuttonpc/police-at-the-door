@@ -2,18 +2,18 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CASES } from '../cases/index.ts';
 import { newTalk } from '../game/engine.ts';
-import { setCase, setLang, t } from '../i18n/index.ts';
+import { LANGS, setCase, setLang, t } from '../i18n/index.ts';
 import { cardLine, fit, textWidth } from './cardText.ts';
 
-test('titles fit on two lines in both languages', () => {
-  for (const lang of ['en', 'tr'] as const) {
+test('titles fit on two lines in every language', () => {
+  for (const { id: lang } of LANGS) {
     setLang(lang);
     for (const { file, tr } of CASES) {
       if (!file) continue;
       setCase(tr);
       for (const { title } of Object.values(file.endings)) {
         const { size, lines } = fit(t(title), 112, 936, 2);
-        assert.ok(size >= 72 && lines.length <= 2, `${t(title)} ${size}`);
+        assert.ok(size >= 56 && lines.length <= 2, `${t(title)} ${size}`);
         for (const l of lines) assert.ok(textWidth(l, size) <= 936, l);
       }
     }

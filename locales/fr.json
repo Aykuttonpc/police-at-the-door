@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Police à la porte",
+    "NSPhotoLibraryAddUsageDescription": "Pour enregistrer la carte de ta fin dans tes photos."
+  },
+  "android": {
+    "app_name": "Police à la porte"
+  }
+}

@@ -1,6 +1,7 @@
 import { Press as Pressable } from './motion';
 import { useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from './Text';
 import { HINTS } from '../cases/hints';
 import type { CaseFile } from '../game/types';
 import { t } from '../i18n';

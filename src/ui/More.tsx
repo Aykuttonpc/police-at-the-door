@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import { HINTS } from '../cases/hints';
 import type { CaseFile } from '../game/types';
 import { t } from '../i18n';

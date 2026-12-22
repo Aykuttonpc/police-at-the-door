@@ -1,8 +1,11 @@
 import { Press as Pressable, Alive, Enter, useStill } from '../ui/motion';
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { isForeign, Text } from '../ui/Text';
 import { CASES } from '../cases';
 import type { Saved } from '../game/save';
 import { LANGS, t, type Lang } from '../i18n';
+import { Languages } from '../ui/Languages';
 import { moreEndings, Pieces } from '../ui/More';
 import { Facade, SirenWash, Skyline, Street, useSiren } from '../ui/Street';
 import { useWorn } from '../ui/looks';
@@ -18,8 +21,11 @@ export function Menu({ half, onResume, seen, onCase, onDuel, onWardrobe, lang, o
   const { width, height } = useWindowDimensions();
   const narrow = width < 360;
   const short = height < 700;
+  const [asking, setAsking] = useState(false);
+  const spoken = LANGS.find((l) => l.id === lang)!.name;
   const paused = half && CASES.find((c) => c.id === half.caseId);
   return (
+    <View style={s.fill}>
     <ScrollView style={s.fill} contentContainerStyle={s.page} bounces={false} showsVerticalScrollIndicator={false}>
       <View>
       <NightSky look={useWorn().sky} still={still} />
@@ -30,13 +36,9 @@ export function Menu({ half, onResume, seen, onCase, onDuel, onWardrobe, lang, o
         <Pressable accessibilityRole="button" onPress={onWardrobe} style={({ pressed }) => [s.item, narrow && s.slim, pressed && s.dim]}>
           <View style={s.pill}><Text maxFontSizeMultiplier={1.2} style={s.pillText}>{t('Wardrobe')}</Text></View>
         </Pressable>
-        <View style={s.langs}>
-          {LANGS.map((l) => (
-            <Pressable key={l.id} accessibilityRole="button" accessibilityState={{ selected: l.id === lang }} onPress={() => onLang(l.id)} style={[s.item, narrow && s.slim]}>
-              <Text maxFontSizeMultiplier={1.3} style={[s.itemText, l.id === lang && s.on]}>{l.name}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Language') + ': ' + spoken} onPress={() => setAsking(true)} style={[s.item, s.langs, narrow && s.slim]}>
+          <Text maxFontSizeMultiplier={1.3} style={[s.itemText, s.on]}>{spoken} ▾</Text>
+        </Pressable>
       </View>
       <Enter from="left" style={s.head}>
         <Alive kind="knock" every={5200} delay={1500}><Text maxFontSizeMultiplier={1.1} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header" style={[s.title, t('Police at the door').length > 14 && s.long, short && s.low]}>{t('Police at the door')}</Text></Alive>
@@ -61,7 +63,7 @@ export function Menu({ half, onResume, seen, onCase, onDuel, onWardrobe, lang, o
                 <View style={s.window}><View style={StyleSheet.absoluteFill}><CaseWindow id={c.id} order={i} still={still} /></View></View>
                 <View style={s.sill} />
                 <Alive kind="swing" every={6400} delay={2600 + i * 700} style={s.tagAt}><View style={[s.tag, n === all && s.done]}><Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.tagText, narrow && s.small]}>{note}</Text></View></Alive>
-                <Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.name, (narrow || t(c.title).length > 18) && s.small]}>{t(c.title)}</Text>
+                <Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.name, (narrow || t(c.title).length > 18) && s.small, t(c.title).length > (isForeign(t(c.title)) ? 15 : 23) && s.tiny]}>{t(c.title)}</Text>
                 <Pieces all={all} found={n} />
               </Pressable></Enter>
             );
@@ -84,6 +86,8 @@ export function Menu({ half, onResume, seen, onCase, onDuel, onWardrobe, lang, o
         </Pressable>
       </Enter>
     </ScrollView>
+    {asking && <Languages lang={lang} onPick={(l) => { onLang(l); setAsking(false); }} onClose={() => setAsking(false)} />}
+    </View>
   );
 }
 
@@ -92,7 +96,7 @@ const s = StyleSheet.create({
   dim: { opacity: 0.75 },
   page: { flexGrow: 1, maxWidth: 520, width: '100%', alignSelf: 'center', paddingBottom: 10 },
   bar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: 10 },
-  langs: { flexDirection: 'row', backgroundColor: 'rgba(10,12,50,0.55)', borderRadius: 14 },
+  langs: { backgroundColor: 'rgba(10,12,50,0.55)', borderRadius: 14 },
   item: { minHeight: 44, paddingHorizontal: 10, justifyContent: 'center' },
   slim: { paddingHorizontal: 6 },
   itemText: { fontSize: 15, color: U.haze },
@@ -118,6 +122,7 @@ const s = StyleSheet.create({
   tagText: { fontFamily: F.title, fontSize: 21, lineHeight: 24, color: U.ink },
   done: { backgroundColor: U.paper },
   small: { fontSize: 17, lineHeight: 21 },
+  tiny: { fontSize: 14.5, lineHeight: 21 },
   foot: { flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 8 },
   action: { flex: 1, minHeight: 60, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, justifyContent: 'center' },
   resume: { backgroundColor: U.lamp },

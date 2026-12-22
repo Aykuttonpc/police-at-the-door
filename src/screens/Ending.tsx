@@ -1,5 +1,6 @@
 import { Alive, Enter } from '../ui/motion';
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '../ui/Text';
 import type { CaseFile, Talk } from '../game/types';
 import { t } from '../i18n';
 import { Album } from '../ui/Album';

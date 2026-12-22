@@ -1,6 +1,7 @@
 import { Press as Pressable, Alive, Enter, useStill } from '../ui/motion';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '../ui/Text';
 import type { CaseFile } from '../game/types';
 import { t } from '../i18n';
 import { ClimbScene } from '../three/ClimbScene';
@@ -23,10 +24,18 @@ export function Intro({ file, found, onBack, onStart }: Props) {
     const timer = setInterval(() => setClimb((c) => (c >= 0.98 ? 0.06 : c + 0.004)), 90);
     return () => clearInterval(timer);
   }, [still]);
-  const tall = Math.min(300, Math.max(130, height * 0.36 - 90));
+  // A longer language takes its room from the drawing, not from the player's thumb.
+  const [room, setRoom] = useState(0);
+  const [need, setNeed] = useState(0);
+  const [cut, setCut] = useState(0);
+  useEffect(() => {
+    if (room > 0 && need > room + 1) setCut((c) => c + need - room);
+  }, [need, room]);
+  const full = Math.min(300, Math.max(130, height * 0.36 - 90));
+  const tall = Math.max(70, full - cut);
   return (
     <View style={s.fill}>
-    <ScrollView style={s.fill} contentContainerStyle={s.page} bounces={false}>
+    <ScrollView style={s.fill} contentContainerStyle={s.page} bounces={false} onLayout={(e) => setRoom(e.nativeEvent.layout.height)} onContentSizeChange={(_, h) => setNeed(h)}>
       <Pressable accessibilityRole="button" onPress={onBack} style={s.back}><Text maxFontSizeMultiplier={1.3} style={s.backText}>{t('All cases')}</Text></Pressable>
       <View style={s.art} accessible>
         {Arrival ? <Arrival progress={climb} height={tall} /> : <Scene flat={<Building progress={climb} height={tall} />}>{(ready) => <ClimbScene progress={climb} height={tall} still={still} onReady={ready} />}</Scene>}

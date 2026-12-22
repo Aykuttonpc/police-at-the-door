@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Polizei an der Tür",
+    "NSPhotoLibraryAddUsageDescription": "Um deine Endkarte in deinen Fotos zu sichern."
+  },
+  "android": {
+    "app_name": "Polizei an der Tür"
+  }
+}

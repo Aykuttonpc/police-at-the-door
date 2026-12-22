@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "警察上門了",
+    "NSPhotoLibraryAddUsageDescription": "用來把結局卡存到你的照片。"
+  },
+  "android": {
+    "app_name": "警察上門了"
+  }
+}

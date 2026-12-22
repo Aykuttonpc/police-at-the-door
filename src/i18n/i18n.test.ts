@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import { CASES } from '../cases/index.ts';
 import { HINTS } from '../cases/hints.ts';
 import type { CaseFile } from '../game/types.ts';
-import { setLang, span, t, when } from './index.ts';
+import { DATES } from './dates.ts';
+import { LANGS, pickLang, setLang, span, t, TOLD, when } from './index.ts';
 import { ALBUM_TR } from './tr/album.ts';
 import { TR } from './tr/common.ts';
 import { DUEL_TR } from './tr/duel.ts';
@@ -98,4 +99,32 @@ test('no Turkish letter, name or currency in the English', () => {
     assert.doesNotMatch(en, trace);
     assert.doesNotMatch(tr, /'/);
   }
+});
+
+const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+for (const [lang, told] of Object.entries(TOLD))
+  test(`${lang} has every sentence, whole`, () => {
+    const all = new Set(dictionaries.flatMap((d) => Object.keys(d)));
+    assert.deepEqual([...all].filter((s) => !told[s]), []);
+    assert.deepEqual(Object.keys(told).filter((s) => !all.has(s)), []);
+    for (const [en, x] of Object.entries(told)) {
+      assert.equal(holes(x), holes(en), en);
+      assert.equal(x.split('\n').length, en.split('\n').length, en);
+      assert.doesNotMatch(x, /'/);
+      if (en.split(' ').length > 3 && en !== en.toUpperCase()) assert.notEqual(x, en);
+    }
+  });
+
+test('every language can be picked and writes its dates', () => {
+  assert.deepEqual(LANGS.map((l) => l.id).sort(), ['en', 'tr', ...Object.keys(TOLD)].sort());
+  assert.equal(pickLang('fr'), 'fr');
+  assert.equal(pickLang('xx'), 'en');
+  for (const [lang, d] of Object.entries(DATES)) assert.equal(d.words.length, 21, lang);
+  setLang('de');
+  assert.equal(when('Mon 09:12'), 'Mo 09:12');
+  assert.equal(when('Sep 14'), '14. Sep.');
+  setLang('ja');
+  assert.equal(when('Yesterday 13:20'), '昨日 13:20');
+  assert.equal(when('Sep 14'), '9月14日');
+  setLang('en');
 });

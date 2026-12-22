@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '../ui/Text';
 import { t } from '../i18n';
 import { Button } from '../ui/Button';
 import { buzz } from '../ui/buzz';
@@ -51,7 +52,7 @@ export function Wardrobe({ closet, caseId, onChange, onBack }: Props) {
       <View style={s.tabs}>
         {TABS.map((w) => (
           <Pressable key={w} accessibilityRole="tab" accessibilityState={{ selected: w === tab }} onPress={() => turn(w)} style={[s.tab, width < 360 && s.slim, w === tab && s.tabOn]}>
-            <Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.tabText, w === tab && s.dark]}>{label(w)}</Text>
+            <Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.tabText, TABS.map(label).join('').length > 30 && s.tight, w === tab && s.dark]}>{label(w)}</Text>
           </Pressable>
         ))}
       </View>
@@ -75,7 +76,7 @@ export function Wardrobe({ closet, caseId, onChange, onBack }: Props) {
       {wears(look.id)
         ? <Button kind="plain" onPress={onBack}>{t('Wearing it. Back to the menu')}</Button>
         : <Button onPress={put}>{mine ? t('Use it') : t('Get it for {price}', { price })}</Button>}
-      <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={s.free}>{t('Everything is free while we test. Nothing is charged.')}</Text>
+      <Text maxFontSizeMultiplier={1.2} style={s.free}>{t('Everything is free while we test. Nothing is charged.')}</Text>
     </View>
   );
 }
@@ -86,9 +87,10 @@ const s = StyleSheet.create({
   backText: { fontSize: 16, color: U.haze },
   title: { fontFamily: F.title, fontSize: 40, lineHeight: 43, color: U.paper },
   tabs: { flexDirection: 'row', gap: 5, marginTop: 6 },
-  tab: { flexGrow: 1, minHeight: 44, paddingHorizontal: 6, borderRadius: 7, borderWidth: 1.5, borderColor: U.edge, alignItems: 'center', justifyContent: 'center' },
+  tab: { flexGrow: 1, flexShrink: 1, minHeight: 44, paddingHorizontal: 5, borderRadius: 7, borderWidth: 1.5, borderColor: U.edge, alignItems: 'center', justifyContent: 'center' },
   slim: { paddingHorizontal: 1 },
   tabOn: { backgroundColor: U.paper, borderColor: U.paper },
+  tight: { fontSize: 15 },
   tabText: { fontFamily: F.head, fontSize: 17, color: U.soft },
   dark: { color: U.ink },
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
@@ -101,5 +103,5 @@ const s = StyleSheet.create({
   thumbOn: { borderColor: U.lamp },
   price: { fontFamily: F.head, fontSize: 16, lineHeight: 20, color: U.soft },
   on: { color: U.lamp },
-  free: { fontSize: 13, lineHeight: 18, color: U.haze, textAlign: 'center', marginTop: 5 },
+  free: { fontSize: 12.5, lineHeight: 16, color: U.haze, textAlign: 'center', marginTop: 5 },
 });

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import type Svg from 'react-native-svg';
 import type { CaseFile, Talk } from '../game/types';
 import { t } from '../i18n';

@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Polisi di depan pintu",
+    "NSPhotoLibraryAddUsageDescription": "Untuk menyimpan kartu akhir ceritamu ke foto."
+  },
+  "android": {
+    "app_name": "Polisi di depan pintu"
+  }
+}

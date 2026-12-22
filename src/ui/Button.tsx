@@ -1,6 +1,7 @@
 import { Press as Pressable } from './motion';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from './Text';
 import { F, U } from './theme';
 
 type Props = {

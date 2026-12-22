@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Policja u drzwi",
+    "NSPhotoLibraryAddUsageDescription": "Aby zapisać kartę zakończenia w zdjęciach."
+  },
+  "android": {
+    "app_name": "Policja u drzwi"
+  }
+}

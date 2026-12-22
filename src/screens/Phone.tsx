@@ -1,6 +1,7 @@
 import { Press as Pressable, Alive, Enter, Fill, Fold, Pulse, Typing, useJolt, useStill } from '../ui/motion';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, AppState, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, AppState, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '../ui/Text';
 import Svg from 'react-native-svg';
 import { ANSWER_SECONDS, CLIMB_SECONDS, has, liveDue } from '../game/engine';
 import { withoutLace, type Lifeline, type LifelineKind } from '../game/lifelines';
@@ -445,14 +446,14 @@ const s = StyleSheet.create({
   steps: { flexDirection: 'row', gap: 4 },
   step: { flex: 1, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' },
   stepFill: { height: 6, backgroundColor: U.lamp },
-  home: { flexGrow: 1, justifyContent: 'space-between', padding: 22 },
+  home: { flexGrow: 1, justifyContent: 'space-between', padding: 22, paddingTop: 12, paddingBottom: 14 },
   wallpaper: { ...StyleSheet.absoluteFill, overflow: 'hidden', pointerEvents: 'none' },
   time: { fontFamily: F.title, fontSize: 82, lineHeight: 85, color: U.paper, textAlign: 'center', marginTop: 14, textShadowColor: 'rgba(8,10,46,0.45)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8 },
   date: { fontSize: 17, color: U.paper, textAlign: 'center', textShadowColor: 'rgba(8,10,46,0.45)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: 22, columnGap: 14, marginTop: 34 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: 16, columnGap: 14, marginTop: 26 },
   icon: { alignItems: 'center', width: 96, gap: 6 },
   iconText: { fontSize: 14, color: '#fff' },
-  homeFoot: { gap: 12, marginTop: 30 },
+  homeFoot: { gap: 9, marginTop: 20 },
   homeHint: { color: U.ink, backgroundColor: U.haze, borderRadius: 12, padding: 12, fontSize: 15, lineHeight: 21, textAlign: 'center', overflow: 'hidden' },
   app: { flex: 1, backgroundColor: U.paper },
   bar: { flexDirection: 'row', alignItems: 'center', paddingRight: 16, borderBottomWidth: 1, borderColor: U.line, minHeight: BAR },

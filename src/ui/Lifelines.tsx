@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import { LACE_SECONDS, type LifelineKind } from '../game/lifelines';
 import { t } from '../i18n';
 import { Button } from './Button';

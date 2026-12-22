@@ -1,6 +1,7 @@
 import { Press as Pressable, Enter, Fill, Pulse, Rise, useJolt, useStill } from '../ui/motion';
 import { useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '../ui/Text';
 import { ARREST_AT, answer, isOver, nextIndex, openQuestion } from '../game/engine';
 import { worst, type Lifeline } from '../game/lifelines';
 import type { CaseFile, Option, PhoneState, Talk, Verdict } from '../game/types';

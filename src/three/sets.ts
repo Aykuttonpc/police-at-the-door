@@ -58,6 +58,9 @@ function person(x: number, z: number, body: string, hair: string) {
   ];
 }
 
+/** Shrinks a sign that is longer than the board was made for. */
+const snug = (sign: string, room: number) => Math.min(1, room / sign.length);
+
 function elevator(sign: string) {
   const wall = '#F0D9A2';
   const parts = [
@@ -69,7 +72,7 @@ function elevator(sign: string) {
     box('#93A5A0', [-1.03, 0.57, -1.37], [0.36, 2.14, 0.05]),
     box('#93A5A0', [-0.65, 0.57, -1.37], [0.36, 2.14, 0.05]),
     box(C.paper, [-0.82, 1.2, -1.31], [0.66, 0.24, 0.03], [0, 0, 0.08]),
-    ...letters(sign, C.brick, [-0.82, 1.2, -1.285], 0.102, 0.08),
+    ...letters(sign, C.brick, [-0.82, 1.2, -1.285], 0.102 * snug(sign, 6), 0.08),
     // Five floors up, so the flight she came from drops away to the right.
     ...[0, 1, 2, 3, 4, 5, 6].map((i) => box(i % 2 ? '#A99E84' : '#BDB296', [0.62 + i * 0.16, -0.32 + i * 0.1, -1.1], [0.17, 0.55 + i * 0.2, 0.5])),
     ...[0, 2, 4, 6].map((i) => box('#5D3B25', [0.62 + i * 0.16, 0.42 + i * 0.2, -0.84], [0.03, 0.75, 0.03])),
@@ -103,7 +106,7 @@ function wedding(sign: string) {
     box('#8A6040', [0, -0.55, -1.4], [7, 0.1, 2.6]),
     ...[-1.35, 1.35].map((x) => box('#8C4F6E', [x, 1.2, -2.42], [0.5, 4.6, 0.06])),
     box(C.paper, [0, 2.12, -2.38], [2.35, 0.32, 0.04]),
-    ...letters(sign, C.brick, [0, 2.12, -2.35], 0.17),
+    ...letters(sign, C.brick, [0, 2.12, -2.35], 0.17 * snug(sign, 12)),
     bend('#4A2A38', bulbs.map((x) => [x, swag(x) + 0.05, -1.62] as V3), 0.012),
     tube(C.paper, [-0.98, -0.1, -1.35], 0.46, 0.42, 0.9),
     ...[0, 1, 2, 3].map((i) => tube(i % 2 ? '#F0B9BF' : '#FFFDF6', [-0.98, 0.45 + i * 0.19, -1.35], 0.3 - i * 0.065, 0.3 - i * 0.065, 0.19)),

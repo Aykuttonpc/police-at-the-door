@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Polícia na porta",
+    "NSPhotoLibraryAddUsageDescription": "Para salvar o cartão do seu final nas fotos."
+  },
+  "android": {
+    "app_name": "Polícia na porta"
+  }
+}

@@ -1,7 +1,8 @@
 import { Press as Pressable } from './motion';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
-import { Share, StyleSheet, Text, View } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import { CASES } from '../cases';
 import type { CaseFile } from '../game/types';
 import { t } from '../i18n';

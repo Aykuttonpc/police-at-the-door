@@ -11,6 +11,7 @@ Example: `src/cases/elevator.ts`, its Turkish in `src/i18n/tr/common.ts`, the en
 
 ## Text rules (the tests look at these)
 - `text:` and `reply:` are plain single-quoted strings, no templates. Apostrophes are always ’. Numbers come in through `{n}`.
+- `src/i18n/<lang>.ts` (de, es, fr, id, it, ja, ko, nl, pl, pt, ru, zh): one dictionary per language for the whole game, translated from the English. Names, places, events and dollars stay as they are; the Turkish adaptation is never the source. A new or changed sentence goes into all of them, and the same test checks it.
 - Times are written `Mon 09:12`, `Yesterday 13:20`, `Sep 14`, `18:32`, voice lengths `0:14`. The game formats them for each language, so they are not in the dictionary.
 - Bank evidence ids start with `bank`, a sent favor is `fav_<thread>`, and both have an `evidence` entry.
 - The detective is always Sloane (Selma in Turkish). Tired, sharp, dry.

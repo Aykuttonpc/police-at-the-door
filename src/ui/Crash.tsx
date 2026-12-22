@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
+import { Text } from './Text';
 import { t } from '../i18n';
 import { Button } from './Button';
 import { U } from './theme';

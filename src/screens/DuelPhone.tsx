@@ -1,6 +1,7 @@
 import { Press as Pressable, Enter, Fold, Pulse } from '../ui/motion';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '../ui/Text';
 import { BANK, DUEL, canWipe, wipesUsed } from '../game/duel';
 import { has } from '../game/engine';
 import type { AppId, CaseFile, PhoneState } from '../game/types';
