@@ -14,7 +14,7 @@ concurrency: testflight
 jobs:
   send:
     runs-on: ${{ inputs.mac }}
-    timeout-minutes: 75
+    timeout-minutes: 150
     environment: testflight
     env:
       CAN_UPLOAD: ${{ secrets.ASC_KEY != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' }}
@@ -71,7 +71,7 @@ jobs:
           "
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $((100 + GITHUB_RUN_NUMBER))" ios/*/Info.plist
           WS=$(ls -d ios/*.xcworkspace)
-          xcodebuild archive -workspace "$WS" -scheme "$(basename "$WS" .xcworkspace)" -configuration Release -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/app.xcarchive" > xcode.log 2>&1 || { grep -E 'error:' xcode.log | head -30; tail -40 xcode.log; exit 1; }
+          xcodebuild archive -workspace "$WS" -scheme "$(basename "$WS" .xcworkspace)" -configuration Release -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/app.xcarchive" COMPILER_INDEX_STORE_ENABLE=NO > xcode.log 2>&1 || { grep -E 'error:' xcode.log | head -30; tail -40 xcode.log; exit 1; }
       - name: Export
         run: |
           cd "$RUNNER_TEMP"
