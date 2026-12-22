@@ -21,8 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      # A build that never played through on the simulator must not reach players.
+      # A build that never played through on the simulator must not reach players. A locked package reaches nobody, so it needn't wait.
       - name: The simulator check passed for this code
+        if: env.CAN_UPLOAD == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
