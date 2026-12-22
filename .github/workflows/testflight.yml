@@ -1,12 +1,19 @@
 name: TestFlight
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      # GitHub sometimes has no free Mac of one kind while another is idle.
+      mac:
+        type: choice
+        options: [macos-26, macos-26-intel, macos-15]
+        default: macos-26
 permissions:
   contents: read
   actions: read
 concurrency: testflight
 jobs:
   send:
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 75
     environment: testflight
     env:
@@ -26,6 +33,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22.23.2, cache: npm }
       - run: npm ci
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - run: npx expo prebuild --platform ios
       - name: Signing files
         env:
