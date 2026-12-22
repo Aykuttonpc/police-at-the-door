@@ -4,6 +4,8 @@ import { View } from 'react-native';
 import { MathUtils, type Group } from 'three';
 import selma from '../../assets/models/detective.glb';
 import { t } from '../i18n';
+import { useWorn, type CopLook } from '../ui/looks';
+import { dress } from './dress';
 import { buildSet, SETS } from './sets';
 import { Stage } from './Stage';
 import { useModel } from './useModel';
@@ -16,8 +18,10 @@ const BROWS: Record<Mood, { tilt: number; lift: number; lean: number; mouth: num
   2: { tilt: -0.42, lift: -0.02, lean: 0.35, mouth: -0.1 },
 };
 
-function DetectiveModel({ mood, still }: { mood: Mood; still: boolean }) {
+function DetectiveModel({ mood, still, look }: { mood: Mood; still: boolean; look: CopLook }) {
   const model = useModel(selma);
+  const clothes = useMemo(() => dress(model, look), [model, look]);
+  useEffect(() => () => clothes.forEach((c) => c.dispose()), [clothes]);
   const ref = useRef<Group>(null);
   useFrame(({ clock }, dt) => {
     const time = clock.elapsedTime;
@@ -73,14 +77,16 @@ function Place({ of }: { of: string }) {
 }
 
 export function DoorScene3D({ of, mood, height, still, onReady }: { of: string; mood: Mood; height: number; still: boolean; onReady: () => void }) {
+  // Read out here, because the canvas is a tree of its own.
+  const look = useWorn().cop;
   return (
     // Without this the canvas takes the touch and the page can't be scrolled from it.
     <View pointerEvents="none" style={{ height, width: '100%' }} accessible accessibilityLabel={t('Detective Sloane at the door')}>
       <Stage
         camera={{ position: [0, 1.15, still ? 3.1 : 4], fov: 34 }} onCreated={({ camera }) => camera.lookAt(0, 0.92, 0)}
-        still={still} beat={mood} onReady={onReady}
+        still={still} beat={`${mood}-${look}`} onReady={onReady}
         backdrop={(quiet) => <><Eye mood={mood} still={quiet} /><Place of={of} /></>}
-        models={(quiet) => <DetectiveModel mood={mood} still={quiet} />}
+        models={(quiet) => <DetectiveModel key={look} look={look} mood={mood} still={quiet} />}
       />
     </View>
   );

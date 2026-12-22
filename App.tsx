@@ -18,6 +18,10 @@ import { Interrogation } from './src/screens/Interrogation';
 import { Intro } from './src/screens/Intro';
 import { Menu } from './src/screens/Menu';
 import { Phone } from './src/screens/Phone';
+import { Wardrobe } from './src/screens/Wardrobe';
+import { PHONES } from './src/ui/Phones';
+import { SKIES } from './src/ui/Skies';
+import { NEW_CLOSET, Worn, openCloset, type Closet } from './src/ui/looks';
 import { Enter } from './src/ui/motion';
 import { Crash } from './src/ui/Crash';
 import { music, play, setSound, startSound } from './src/ui/sound';
@@ -25,8 +29,9 @@ import { U } from './src/ui/theme';
 
 const LANG_KEY = 'language';
 const SOUND_KEY = 'sound';
+const CLOSET_KEY = 'closet';
 const RUN_KEY = 'unfinished';
-const MUSIC = { menu: 'menu', intro: 'menu', phone: 'phone', talk: 'interrogation', end: null, duel: 'phone' } as const;
+const MUSIC = { menu: 'menu', intro: 'menu', phone: 'phone', talk: 'interrogation', end: null, duel: 'phone', wardrobe: 'menu' } as const;
 const PLAYABLE = CASES.filter((c) => c.file);
 // The first case keeps the key it was released with.
 const storeKey = (id: string) => (id === 'elevator' ? 'endings' : `endings_${id}`);
@@ -39,7 +44,7 @@ export default function App() {
 
 function Game() {
   useFonts(WEB_FONTS);
-  const [screen, setScreen] = useState<'menu' | 'intro' | 'phone' | 'talk' | 'end' | 'duel'>('menu');
+  const [screen, setScreen] = useState<'menu' | 'intro' | 'phone' | 'talk' | 'end' | 'duel' | 'wardrobe'>('menu');
   const [caseId, setCaseId] = useState('elevator');
   const [timed, setTimed] = useState(true);
   const [phone, setPhone] = useState(newPhone);
@@ -49,6 +54,7 @@ function Game() {
   const run = useRef<Saved | null>(null);
   const [half, setHalf] = useState<Saved | null>(null);
   const [lang, choose] = useState<Lang>(() => pickLang(getLocales()[0]?.languageCode));
+  const [closet, setCloset] = useState<Closet>(NEW_CLOSET);
   const [sound, setSoundOn] = useState(true);
   const entry = PLAYABLE.find((c) => c.id === caseId) ?? PLAYABLE[0];
   const file = entry.file as CaseFile;
@@ -73,6 +79,7 @@ function Game() {
       setHalf(kept);
     }).catch(() => {});
     AsyncStorage.getItem(LANG_KEY).then((l) => { if (l === 'tr' || l === 'en') choose(l); }).catch(() => {});
+    AsyncStorage.getItem(CLOSET_KEY).then((raw) => setCloset(openCloset(raw))).catch(() => {});
     AsyncStorage.getItem(SOUND_KEY).then((v) => { if (v === 'off') { setSoundOn(false); setSound(false); } }).catch(() => {});
     // Sound waits until the first screen is up, so it can't hold the launch.
     const timer = setTimeout(startSound, 1200);
@@ -81,6 +88,7 @@ function Game() {
   useEffect(() => { music(MUSIC[screen]); }, [screen]);
 
   const changeLang = (l: Lang) => { choose(l); AsyncStorage.setItem(LANG_KEY, l).catch(() => {}); };
+  const dress = (c: Closet) => { setCloset(c); AsyncStorage.setItem(CLOSET_KEY, JSON.stringify(c)).catch(() => {}); };
   const changeSound = (on: boolean) => { setSoundOn(on); setSound(on); AsyncStorage.setItem(SOUND_KEY, on ? 'on' : 'off').catch(() => {}); };
   const keep = (part: Partial<Saved>) => {
     if (!run.current) return;
@@ -121,18 +129,21 @@ function Game() {
 
   return (
     <SafeAreaProvider>
+      <Worn.Provider value={closet}>
       <StatusBar style="light" />
-      <SafeAreaView style={[s.root, screen === 'menu' && s.night]}>
+      <SafeAreaView style={[s.root, screen === 'menu' && { backgroundColor: SKIES[closet.sky].base }, screen === 'phone' && { backgroundColor: PHONES[closet.phone].top }]}>
         <Enter key={screen === 'intro' ? entry.id : screen} from={screen === 'menu' ? 'fade' : screen === 'talk' || screen === 'end' ? 'pop' : 'right'} style={s.fill}>
-        {screen === 'menu' && <Menu half={half} onResume={resume} seen={seen} onCase={openCase} onDuel={() => setScreen('duel')} lang={lang} onLang={changeLang} sound={sound} onSound={changeSound} />}
+        {screen === 'menu' && <Menu half={half} onResume={resume} seen={seen} onCase={openCase} onDuel={() => setScreen('duel')} onWardrobe={() => setScreen('wardrobe')} lang={lang} onLang={changeLang} sound={sound} onSound={changeSound} />}
         {screen === 'intro' && <Intro key={entry.id} file={file} found={found} onStart={start} onBack={goHome} />}
         {screen === 'phone' && <Phone file={file} timed={timed} novice={novice} onLeave={goHome} phone={phone} onChange={(p) => { setPhone(p); keep({ phone: p }); }}
           from={run.current!} onProgress={keep} onDone={() => { keep({ index: 0 }); setScreen('talk'); }} />}
         {screen === 'talk' && <Interrogation file={file} phone={phone} novice={novice} from={{ index: run.current!.index ?? 0, talk: run.current!.talk }} onProgress={keep} onLeave={goHome} onEnd={(r) => finish(r)} />}
         {screen === 'end' && <Ending file={file} talk={talk} found={found} onAgain={() => start(timed)} onHome={goHome} onCase={openCase} />}
+        {screen === 'wardrobe' && <Wardrobe closet={closet} caseId={entry.id} onChange={dress} onBack={() => setScreen('menu')} />}
         {screen === 'duel' && <Duel onHome={goHome} />}
         </Enter>
       </SafeAreaView>
+      </Worn.Provider>
     </SafeAreaProvider>
   );
 }

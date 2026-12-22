@@ -11,6 +11,7 @@ import { buzz } from '../ui/buzz';
 import { Button } from '../ui/Button';
 import { LeaveAsk, LeaveButton } from '../ui/Leave';
 import { F, U } from '../ui/theme';
+import { You } from '../ui/Windows';
 
 // A double tap must not answer and skip the reply, or pick the option that appears under the finger.
 const SETTLE_MS = 350;
@@ -76,7 +77,7 @@ export function Interrogation({ file, phone, novice, from, onProgress, onLeave, 
         <LeaveButton onPress={() => { buzz('tap'); setAsking(true); }} />
       </View>
       <ScrollView ref={scroll} style={s.fill} contentContainerStyle={s.page} indicatorStyle="white" onContentSizeChange={() => scroll.current?.flashScrollIndicators?.()}>
-        <Animated.View style={[s.scene, jolt.shake]}><Scene flat={<DoorScene of={file.id} mood={mood} width={sceneWidth} />}>{(ready) => <DoorScene3D of={file.id} mood={mood} height={Math.max(110, height * 0.42 - 130)} still={still} onReady={ready} />}</Scene><Animated.View style={[StyleSheet.absoluteFill, s.glow, jolt.glow]} /></Animated.View>
+        <Animated.View style={[s.scene, jolt.shake]}><Scene flat={<DoorScene of={file.id} mood={mood} width={sceneWidth} />}>{(ready) => <DoorScene3D of={file.id} mood={mood} height={Math.max(110, height * 0.42 - 130)} still={still} onReady={ready} />}</Scene><View style={s.you}><You id={file.id} size={Math.min(78, height * 0.1)} nerves={mood} /><Text maxFontSizeMultiplier={1.1} style={s.youText}>{t('You')}</Text></View><Animated.View style={[StyleSheet.absoluteFill, s.glow, jolt.glow]} /></Animated.View>
         {novice && index === 0 && !given && (
           <Text maxFontSizeMultiplier={1.3} style={s.tip}>{t('If suspicion passes the white line, you’re going to the station. Keep your story in line with what’s still on the phone.')}</Text>
         )}
@@ -115,6 +116,8 @@ export function Interrogation({ file, phone, novice, from, onProgress, onLeave, 
 
 const s = StyleSheet.create({
   glow: { backgroundColor: U.siren, pointerEvents: 'none' },
+  you: { position: 'absolute', left: 8, bottom: 8, borderWidth: 3, borderColor: U.paper, borderRadius: 11, backgroundColor: U.paper, alignItems: 'center' },
+  youText: { fontFamily: F.head, fontSize: 15, lineHeight: 18, color: U.ink },
   fill: { flex: 1 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingVertical: 8 },
   meter: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },

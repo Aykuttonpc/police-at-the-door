@@ -5,12 +5,14 @@ import type { Saved } from '../game/save';
 import { LANGS, t, type Lang } from '../i18n';
 import { moreEndings, Pieces } from '../ui/More';
 import { Facade, SirenWash, Skyline, Street, useSiren } from '../ui/Street';
+import { useWorn } from '../ui/looks';
+import { NightSky } from '../ui/Skies';
 import { CaseWindow } from '../ui/Windows';
 import { F, U } from '../ui/theme';
 
-type Props = { half: Saved | null; onResume: () => void; seen: Record<string, string[]>; onCase: (id: string) => void; onDuel: () => void; lang: Lang; onLang: (l: Lang) => void; sound: boolean; onSound: (on: boolean) => void };
+type Props = { half: Saved | null; onResume: () => void; seen: Record<string, string[]>; onCase: (id: string) => void; onDuel: () => void; onWardrobe: () => void; lang: Lang; onLang: (l: Lang) => void; sound: boolean; onSound: (on: boolean) => void };
 
-export function Menu({ half, onResume, seen, onCase, onDuel, lang, onLang, sound, onSound }: Props) {
+export function Menu({ half, onResume, seen, onCase, onDuel, onWardrobe, lang, onLang, sound, onSound }: Props) {
   const still = useStill();
   const siren = useSiren(still);
   const { width, height } = useWindowDimensions();
@@ -19,13 +21,18 @@ export function Menu({ half, onResume, seen, onCase, onDuel, lang, onLang, sound
   const paused = half && CASES.find((c) => c.id === half.caseId);
   return (
     <ScrollView style={s.fill} contentContainerStyle={s.page} bounces={false} showsVerticalScrollIndicator={false}>
+      <View>
+      <NightSky look={useWorn().sky} still={still} />
       <View style={s.bar}>
-        <Pressable accessibilityRole="switch" accessibilityState={{ checked: sound }} onPress={() => onSound(!sound)} style={s.item}>
+        <Pressable accessibilityRole="switch" accessibilityState={{ checked: sound }} onPress={() => onSound(!sound)} style={[s.item, narrow && s.slim]}>
           <Text maxFontSizeMultiplier={1.3} style={s.itemText}>{sound ? t('Sound on') : t('Sound off')}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={onWardrobe} style={({ pressed }) => [s.item, narrow && s.slim, pressed && s.dim]}>
+          <View style={s.pill}><Text maxFontSizeMultiplier={1.2} style={s.pillText}>{t('Wardrobe')}</Text></View>
         </Pressable>
         <View style={s.langs}>
           {LANGS.map((l) => (
-            <Pressable key={l.id} accessibilityRole="button" accessibilityState={{ selected: l.id === lang }} onPress={() => onLang(l.id)} style={s.item}>
+            <Pressable key={l.id} accessibilityRole="button" accessibilityState={{ selected: l.id === lang }} onPress={() => onLang(l.id)} style={[s.item, narrow && s.slim]}>
               <Text maxFontSizeMultiplier={1.3} style={[s.itemText, l.id === lang && s.on]}>{l.name}</Text>
             </Pressable>
           ))}
@@ -36,6 +43,7 @@ export function Menu({ half, onResume, seen, onCase, onDuel, lang, onLang, sound
         {height >= 600 && <Text maxFontSizeMultiplier={1.3} style={s.lead}>{t('Whose phone are you wiping?')}</Text>}
       </Enter>
       <Skyline />
+      </View>
       <View style={s.building}>
         <Facade />
         <SirenWash {...siren} />
@@ -84,15 +92,18 @@ const s = StyleSheet.create({
   dim: { opacity: 0.75 },
   page: { flexGrow: 1, maxWidth: 520, width: '100%', alignSelf: 'center', paddingBottom: 10 },
   bar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: 10 },
-  langs: { flexDirection: 'row' },
+  langs: { flexDirection: 'row', backgroundColor: 'rgba(10,12,50,0.55)', borderRadius: 14 },
   item: { minHeight: 44, paddingHorizontal: 10, justifyContent: 'center' },
+  slim: { paddingHorizontal: 6 },
   itemText: { fontSize: 15, color: U.haze },
+  pill: { backgroundColor: U.lamp, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 3 },
+  pillText: { fontFamily: F.head, fontSize: 18, lineHeight: 22, color: U.ink },
   on: { color: U.lamp, fontWeight: '700' },
   head: { paddingHorizontal: 20 },
   title: { fontFamily: F.title, fontSize: 62, lineHeight: 64, color: U.paper },
   long: { fontSize: 50, lineHeight: 56 },
   low: { fontSize: 44, lineHeight: 47 },
-  lead: { fontSize: 17, lineHeight: 23, color: U.soft },
+  lead: { fontSize: 17, lineHeight: 23, color: U.soft, textShadowColor: 'rgba(8,10,46,0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 5 },
   building: { flexGrow: 1 },
   grid: { flexGrow: 1, justifyContent: 'space-evenly', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4, rowGap: 12 },
   row: { flexGrow: 1, flexDirection: 'row', justifyContent: 'space-between' },

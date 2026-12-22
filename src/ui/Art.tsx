@@ -48,6 +48,8 @@ import * as wedding from '../art/wedding';
 import * as office from '../art/office';
 import type { AppId } from '../game/types';
 import { getLang, t } from '../i18n';
+import { useWorn } from './looks';
+import { Officer } from './Officer';
 import { C } from './theme';
 
 export function ChairShape({ x = 0, y = 0, k = 1, lit = false }: { x?: number; y?: number; k?: number; lit?: boolean }) {
@@ -126,8 +128,7 @@ const PLACES: Record<string, Place> = {
 
 /** mood: 0 calm, 1 suspicious, 2 sure */
 export function DoorScene({ of, mood, width }: { of: string; mood: 0 | 1 | 2; width: number }) {
-  const brow = mood === 0 ? 'M128 82 L142 81 M158 81 L172 82' : mood === 1 ? 'M128 83 L142 82 M158 78 L172 75' : 'M128 77 L143 84 M157 84 L172 77';
-  const mouth = mood === 0 ? 'M141 112 Q150 116 159 112' : mood === 1 ? 'M142 113 L159 111' : 'M141 115 Q150 109 159 115';
+  const look = useWorn().cop;
   const { Outside, Inside, wall, dado, trim, leaf } = PLACES[of] ?? PLACES.elevator;
   return (
     <Svg width={width} height={width * 0.64} viewBox="0 0 300 192" accessible accessibilityLabel={t('Detective Sloane at the door')}>
@@ -139,20 +140,7 @@ export function DoorScene({ of, mood, width }: { of: string; mood: 0 | 1 | 2; wi
           <Path d="M36 0 L14 0 V192 H36 Z" fill={leaf} /><Path d="M36 0 V192" stroke={C.ink} strokeOpacity={0.25} strokeWidth={2} /><Circle cx={21} cy={112} r={3.5} fill={C.mustard} />
         </>
       )}
-      <Path d="M96 192 Q98 142 130 136 L170 136 Q202 142 204 192 Z" fill="#26395C" />
-      <Path d="M138 134 L150 152 L162 134 V122 H138 Z" fill="#D9A27C" />
-      <Path d="M134 136 L150 154 L143 162 Z M166 136 L150 154 L157 162 Z" fill="#35507E" />
-      <Path d="M176 158 l3 6 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill={C.mustard} />
-      <Path d="M118 76 Q116 124 128 128 Q124 100 128 78 Z M182 76 Q184 124 172 128 Q176 100 172 78 Z" fill="#30231D" />
-      <Path d="M124 74 H176 V98 Q174 126 150 128 Q126 126 124 98 Z" fill="#E4B08B" />
-      <Path d="M116 72 Q120 48 150 46 Q180 48 184 72 Z" fill="#26395C" />
-      <Path d="M114 72 H186 L180 79 Q150 72 120 79 Z" fill="#162440" />
-      <Circle cx={150} cy={60} r={6} fill={C.mustard} />
-      <Path d={brow} stroke="#30231D" strokeWidth={3.5} strokeLinecap="round" />
-      <Circle cx={136} cy={92} r={3} fill={C.ink} /><Circle cx={164} cy={92} r={3} fill={C.ink} />
-      <Path d="M150 94 L147 103 L152 104" stroke="#B77E5C" strokeWidth={2} fill="none" />
-      <Path d={mouth} stroke="#8C4334" strokeWidth={3} fill="none" strokeLinecap="round" />
-      <Path d="M178 84 q5 8 0 11 q-5 -3 0 -11 M119 96 q4 7 0 10 q-4 -3 0 -10" fill="#8FC4D6" />
+      <Officer look={look} mood={mood} />
       <Rect x={196} y={150} width={30} height={40} rx={2} fill={C.paper} transform="rotate(8 211 170)" />
       <Path d="M203 162 l16 2 M202 170 l16 2 M201 178 l10 1" stroke={C.inkSoft} strokeWidth={2} />
       {Inside && <Inside />}

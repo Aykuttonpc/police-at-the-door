@@ -1,6 +1,7 @@
 import Svg, { Circle, G, Line, Path, Rect, Text as T } from 'react-native-svg';
 import { t } from '../i18n';
 import { ChairShape } from './Art';
+import { COP_PAINT, useWorn } from './looks';
 import { C } from './theme';
 
 const FLOOR_H = 64;
@@ -17,11 +18,12 @@ function stairPoint(progress: number) {
 }
 
 function Officer({ x, y }: { x: number; y: number }) {
+  const paint = COP_PAINT[useWorn().cop];
   return (
     <G transform={`translate(${x} ${y})`}>
-      <Path d="M-7 0 V-15 Q-7 -21 0 -21 Q7 -21 7 -15 V0 Z" fill="#26395C" />
+      <Path d="M-7 0 V-15 Q-7 -21 0 -21 Q7 -21 7 -15 V0 Z" fill={paint.body} />
       <Circle cy={-26} r={6} fill="#E4B08B" />
-      <Path d="M-8 -28 Q0 -38 8 -28 Z" fill="#162440" />
+      <Path d="M-8 -28 Q0 -38 8 -28 Z" fill={paint.cap} />
     </G>
   );
 }

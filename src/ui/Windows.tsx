@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 import { ChairShape } from './Art';
+import { Behind, Costume } from './Costumes';
+import { useWorn, type YouLook } from './looks';
 import { NATIVE } from './motion';
 import { U } from './theme';
 
@@ -39,9 +41,12 @@ const ROOMS: Record<string, { wall: string; glow: string }> = {
   office: { wall: '#FFA04D', glow: '#FFD0A1' },
 };
 
-function Person({ id }: { id: string }) {
+function Person({ id, wear }: { id: string; wear?: YouLook }) {
+  const worn = useWorn().you;
+  const look = wear ?? worn;
   return (
     <>
+      <Behind look={look} />
       {id === 'elevator' && (
         <>
           <Suspect body="#2D7F6B" hair="M-21 52 Q-24 36 -14 34 Q-16 46 -19 56 Z M21 52 Q24 36 14 34 Q16 46 19 56 Z" />
@@ -65,6 +70,7 @@ function Person({ id }: { id: string }) {
           <Path d="M52 94 H60 L63 126 L56 132 L49 126 Z" fill={U.siren} />
         </>
       )}
+      <Costume look={look} />
       {PHONE}
     </>
   );
@@ -135,6 +141,17 @@ export function CaseWindow({ id, order, still }: { id: string; order: number; st
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: U.night, opacity: dark }]} />
       <Svg {...svg} style={StyleSheet.absoluteFill}><Path d="M80 0 V22 M0 22 H160" stroke={U.ink} strokeWidth={4} /></Svg>
     </>
+  );
+}
+
+/** The player at the door: the same face as in the window, sweating more as the officer grows surer. */
+export function You({ id, size, nerves = 0, look }: { id: string; size: number; nerves?: 0 | 1 | 2; look?: YouLook }) {
+  return (
+    <Svg width={size} height={size} viewBox="8 2 98 98" style={{ borderRadius: 8 }}>
+      <Room id={id} /><Person id={id} wear={look} />
+      {nerves > 0 && <Path d="M36 44 q5 8 0 11 q-5 -3 0 -11 M84 58 q5 8 0 11 q-5 -3 0 -11" fill="#3E9BEA" />}
+      {nerves > 1 && <Path d="M28 58 q6 9 0 13 q-6 -4 0 -13 M92 40 q6 9 0 13 q-6 -4 0 -13" fill="#3E9BEA" />}
+    </Svg>
   );
 }
 

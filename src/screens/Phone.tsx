@@ -1,6 +1,7 @@
 import { Press as Pressable, Enter, Fill, Fold, Pulse, Typing, useStill } from '../ui/motion';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Svg from 'react-native-svg';
 import { ANSWER_SECONDS, CLIMB_SECONDS, has, liveDue } from '../game/engine';
 import type { Saved, Waiting } from '../game/save';
 import type { AppId, CaseFile, Live, PhoneState } from '../game/types';
@@ -10,6 +11,8 @@ import { buzz } from '../ui/buzz';
 import { play } from '../ui/sound';
 import { Button } from '../ui/Button';
 import { LeaveAsk, LeaveButton } from '../ui/Leave';
+import { useWorn } from '../ui/looks';
+import { PHONES } from '../ui/Phones';
 import { F, U } from '../ui/theme';
 
 export const NAMES: Record<AppId, string> = { messages: 'Messages', photos: 'Photos', notes: 'Notes', voices: 'Voice', bank: 'Bank' };
@@ -31,6 +34,7 @@ type Props = {
 };
 
 export function Phone({ file, timed, novice, onLeave, phone, onChange, onDone, from, onProgress }: Props) {
+  const look = PHONES[useWorn().phone];
   const [app, setApp] = useState<AppId | null>(null);
   const [thread, setThread] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -120,12 +124,12 @@ export function Phone({ file, timed, novice, onLeave, phone, onChange, onDone, f
 
   return (
     <View style={s.fill}>
-      <View style={[s.clock, left <= HURRY_AT && timed && s.clockHot]}>
+      <View style={[s.clock, { backgroundColor: look.top }, left <= HURRY_AT && timed && s.clockHot]}>
         <View style={s.clockRow}>
           <Text maxFontSizeMultiplier={1.2} style={s.clockText}>
             {!timed ? t(file.arrival.waiting) : tea ? t(file.arrival.delay) : t(file.arrival.at, { n: floor })}
           </Text>
-          {timed && <Pulse beat={left} on={hurry}><Text maxFontSizeMultiplier={1.2} style={[s.clockTime, left <= HURRY_AT && s.timeHot]}>{span(`${Math.floor(Math.max(0, left) / 60)}:${String(Math.max(0, left) % 60).padStart(2, '0')}`)}</Text></Pulse>}
+          {timed && <Pulse beat={left} on={hurry}><Text maxFontSizeMultiplier={1.2} style={[s.clockTime, { color: look.accent }, left <= HURRY_AT && s.timeHot]}>{span(`${Math.floor(Math.max(0, left) / 60)}:${String(Math.max(0, left) % 60).padStart(2, '0')}`)}</Text></Pulse>}
           <LeaveButton onPress={() => { buzz('tap'); setAsking(true); }} />
         </View>
         {timed && (
@@ -245,8 +249,10 @@ function Incoming({ message, left, below, onReply, onIgnore }: { message: Live; 
 }
 
 function Home({ file, novice, phone, onOpen, onDoor }: { file: CaseFile; novice: boolean; phone: PhoneState; onOpen: (a: AppId) => void; onDoor: () => void }) {
+  const { wall, art } = PHONES[useWorn().phone];
   return (
-    <ScrollView contentContainerStyle={s.home}>
+    <ScrollView contentContainerStyle={[s.home, { backgroundColor: wall }]}>
+      {art && <View style={s.wallpaper}><Svg width="100%" height="100%" viewBox="0 0 180 320" preserveAspectRatio="xMidYMid slice">{art}</Svg></View>}
       <View>
         <Text maxFontSizeMultiplier={1.1} style={s.time}>{when(file.clock).replace(/ [AP]M$/, '')}</Text>
         <Text maxFontSizeMultiplier={1.2} style={s.date}>{t(file.owner)}</Text>
@@ -282,6 +288,7 @@ function DeletePill({ id, onRemove }: { id: string; onRemove: (id: string) => vo
 
 function Chat({ file, id, phone, replied, waiting, onSend, picked, onPick, onRemove }: PickProps & { file: CaseFile; id: string; phone: PhoneState; replied: boolean; waiting?: string; onSend: (f: string) => void }) {
   const scroll = useRef<ScrollView>(null);
+  const skin = PHONES[useWorn().phone].mine;
   const chat = file.threads.find((x) => x.id === id)!;
   const fav = id in file.favors ? id : null;
   const sentHere = fav !== null && phone.favor === fav;
@@ -309,7 +316,7 @@ function Chat({ file, id, phone, replied, waiting, onSend, picked, onPick, onRem
           return (
             <Fold key={m.id} gone={!has(phone, m.id)} fresh={opened.current} gap={8} style={mine ? s.mineWrap : s.theirWrap}>
               <Pressable disabled={m.id === REPLY} accessibilityRole={m.id === REPLY ? 'text' : 'button'} accessibilityHint={m.id === REPLY ? undefined : t('Selects this so you can delete it')} accessibilityState={{ selected: picked === m.id }} onPress={() => onPick(m.id)}
-                style={[s.bubble, mine ? s.mine : s.their, picked === m.id && s.pickedItem]}>
+                style={[s.bubble, mine ? [s.mine, { backgroundColor: skin }] : s.their, picked === m.id && s.pickedItem]}>
                 {!mine && chat.group && <Text maxFontSizeMultiplier={1.3} style={s.who}>{t(m.from)}</Text>}
                 <Text maxFontSizeMultiplier={1.4} style={s.msg}>{t(m.text)}</Text>
                 {m.time && <Text maxFontSizeMultiplier={1.2} style={s.when}>{when(m.time)}{phone.live?.[m.id] === null && waiting !== m.id ? `. ${t('Left on read')}` : ''}</Text>}
@@ -400,9 +407,10 @@ const s = StyleSheet.create({
   steps: { flexDirection: 'row', gap: 4 },
   step: { flex: 1, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' },
   stepFill: { height: 6, backgroundColor: U.lamp },
-  home: { flexGrow: 1, justifyContent: 'space-between', backgroundColor: U.wall, padding: 22 },
-  time: { fontFamily: F.title, fontSize: 82, lineHeight: 85, color: U.paper, textAlign: 'center', marginTop: 14 },
-  date: { fontSize: 17, color: U.paper, textAlign: 'center' },
+  home: { flexGrow: 1, justifyContent: 'space-between', padding: 22 },
+  wallpaper: { ...StyleSheet.absoluteFill, overflow: 'hidden', pointerEvents: 'none' },
+  time: { fontFamily: F.title, fontSize: 82, lineHeight: 85, color: U.paper, textAlign: 'center', marginTop: 14, textShadowColor: 'rgba(8,10,46,0.45)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8 },
+  date: { fontSize: 17, color: U.paper, textAlign: 'center', textShadowColor: 'rgba(8,10,46,0.45)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: 22, columnGap: 14, marginTop: 34 },
   icon: { alignItems: 'center', width: 96, gap: 6 },
   iconText: { fontSize: 14, color: '#fff' },
