@@ -1,4 +1,4 @@
-import { Press as Pressable, Enter, useStill } from '../ui/motion';
+import { Press as Pressable, Alive, Enter, useStill } from '../ui/motion';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { CASES } from '../cases';
 import type { Saved } from '../game/save';
@@ -39,7 +39,7 @@ export function Menu({ half, onResume, seen, onCase, onDuel, onWardrobe, lang, o
         </View>
       </View>
       <Enter from="left" style={s.head}>
-        <Text maxFontSizeMultiplier={1.1} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header" style={[s.title, t('Police at the door').length > 14 && s.long, short && s.low]}>{t('Police at the door')}</Text>
+        <Alive kind="knock" every={5200} delay={1500}><Text maxFontSizeMultiplier={1.1} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header" style={[s.title, t('Police at the door').length > 14 && s.long, short && s.low]}>{t('Police at the door')}</Text></Alive>
         {height >= 600 && <Text maxFontSizeMultiplier={1.3} style={s.lead}>{t('Whose phone are you wiping?')}</Text>}
       </Enter>
       <Skyline />
@@ -57,13 +57,13 @@ export function Menu({ half, onResume, seen, onCase, onDuel, onWardrobe, lang, o
             const n = seen[c.id]?.length ?? 0;
             const note = n === 0 ? t('{n} different endings', { n: all }) : n < all ? moreEndings(all - n) : t('All found');
             return (
-              <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={[t(c.title), t(c.teaser), note].join('. ')} onPress={() => onCase(c.id)} style={({ pressed }) => [s.flat, pressed && s.dim]}>
+              <Enter key={c.id} from="pop" delay={80 + i * 90} style={s.flat}><Pressable accessibilityRole="button" accessibilityLabel={[t(c.title), t(c.teaser), note].join('. ')} onPress={() => onCase(c.id)} style={({ pressed }) => [s.open, pressed && s.dim]}>
                 <View style={s.window}><View style={StyleSheet.absoluteFill}><CaseWindow id={c.id} order={i} still={still} /></View></View>
                 <View style={s.sill} />
-                <View style={[s.tag, n === all && s.done]}><Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.tagText, narrow && s.small]}>{note}</Text></View>
+                <Alive kind="swing" every={6400} delay={2600 + i * 700} style={s.tagAt}><View style={[s.tag, n === all && s.done]}><Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.tagText, narrow && s.small]}>{note}</Text></View></Alive>
                 <Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.name, (narrow || t(c.title).length > 18) && s.small]}>{t(c.title)}</Text>
                 <Pieces all={all} found={n} />
-              </Pressable>
+              </Pressable></Enter>
             );
           })}
             </View>
@@ -108,11 +108,13 @@ const s = StyleSheet.create({
   grid: { flexGrow: 1, justifyContent: 'space-evenly', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4, rowGap: 12 },
   row: { flexGrow: 1, flexDirection: 'row', justifyContent: 'space-between' },
   flat: { width: '47%' },
+  open: { flexGrow: 1 },
+  tagAt: { position: 'absolute', top: -7, right: -9 },
   // The windows take whatever height the phone has left, so the menu never needs scrolling.
   window: { flexGrow: 1, minHeight: 60, maxHeight: 250, borderWidth: 5, borderBottomWidth: 0, borderColor: U.ink, overflow: 'hidden' },
   sill: { height: 7, backgroundColor: U.paper, marginHorizontal: -5 },
   name: { fontFamily: F.head, fontSize: 20, lineHeight: 23, color: U.paper, marginTop: 4, marginBottom: 3 },
-  tag: { position: 'absolute', top: -7, right: -9, backgroundColor: U.lamp, borderRadius: 4, paddingHorizontal: 9, paddingVertical: 3, transform: [{ rotate: '4deg' }] },
+  tag: { backgroundColor: U.lamp, borderRadius: 4, paddingHorizontal: 9, paddingVertical: 3, transform: [{ rotate: '4deg' }] },
   tagText: { fontFamily: F.title, fontSize: 21, lineHeight: 24, color: U.ink },
   done: { backgroundColor: U.paper },
   small: { fontSize: 17, lineHeight: 21 },

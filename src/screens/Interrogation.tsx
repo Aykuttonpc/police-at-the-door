@@ -1,7 +1,8 @@
-import { Press as Pressable, Enter, Fill, useJolt, useStill } from '../ui/motion';
+import { Press as Pressable, Enter, Fill, Pulse, Rise, useJolt, useStill } from '../ui/motion';
 import { useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ARREST_AT, answer, isOver, nextIndex, openQuestion } from '../game/engine';
+import { worst, type Lifeline } from '../game/lifelines';
 import type { CaseFile, Option, PhoneState, Talk, Verdict } from '../game/types';
 import { t } from '../i18n';
 import { DoorScene3D } from '../three/DoorScene3D';
@@ -10,6 +11,7 @@ import { DoorScene } from '../ui/Art';
 import { buzz } from '../ui/buzz';
 import { Button } from '../ui/Button';
 import { LeaveAsk, LeaveButton } from '../ui/Leave';
+import { LifelineButton, LifelineSheet } from '../ui/Lifelines';
 import { F, U } from '../ui/theme';
 import { You } from '../ui/Windows';
 
@@ -18,12 +20,19 @@ const SETTLE_MS = 350;
 
 type Progress = { index: number; talk: Talk };
 
-export function Interrogation({ file, phone, novice, from, onProgress, onLeave, onEnd }: { file: CaseFile; phone: PhoneState; novice: boolean; from: Progress; onProgress: (p: Progress) => void; onLeave: () => void; onEnd: (talk: Talk) => void }) {
+type Props = {
+  file: CaseFile; phone: PhoneState; novice: boolean; from: Progress; line: Lifeline | null; left: number; onLine: (l: Lifeline) => void; onMore: () => void;
+  onProgress: (p: Progress) => void; onLeave: () => void; onEnd: (talk: Talk) => void;
+};
+
+export function Interrogation({ file, phone, novice, from, line: usedLine, left, onLine, onMore, onProgress, onLeave, onEnd }: Props) {
   const { width, height } = useWindowDimensions();
   const [index, setIndex] = useState(from.index);
   const [before, setBefore] = useState<Talk>(from.talk);
   const [given, setGiven] = useState<{ option: Option; verdict: Verdict; talk: Talk } | null>(null);
   const [asking, setAsking] = useState(false);
+  const [line, setLine] = useState(usedLine);
+  const [helping, setHelping] = useState(false);
   const changed = useRef(0);
   const still = useStill();
   const jolt = useJolt();
@@ -34,7 +43,11 @@ export function Interrogation({ file, phone, novice, from, onProgress, onLeave, 
   const talk = given ? given.talk : opened.talk;
   const collapsed = !given && isOver(file, opened.talk, index);
   const mood = talk.suspicion >= ARREST_AT ? 2 : talk.suspicion >= 35 ? 1 : 0;
+  const change = given ? given.talk.suspicion - opened.talk.suspicion : 0;
   const evidence = given ? given.verdict.evidence : opened.evidence;
+
+  const bad = useMemo(() => (question && !collapsed ? worst(question, phone, opened.talk) : undefined), [question, phone, opened, collapsed]);
+  const struck = line?.kind === 'tongue' && line.at === index ? bad?.id : undefined;
 
   const settled = () => {
     const now = Date.now();
@@ -68,12 +81,15 @@ export function Interrogation({ file, phone, novice, from, onProgress, onLeave, 
     <View style={s.fill}>
       <View style={s.top}>
         <View style={s.meter} accessible accessibilityLabel={t('Suspicion {n} percent', { n: talk.suspicion })}>
-          <Text maxFontSizeMultiplier={1.2} style={s.meterText}>{t('Suspicion')}</Text>
-          <View style={s.track}>
+          <Pulse beat={talk.suspicion} on={talk.suspicion > 0}><Text maxFontSizeMultiplier={1.2} style={s.meterText}>{t('Suspicion')}</Text></Pulse>
+          <View style={s.fill}><View style={s.track}>
             <Fill part={talk.suspicion / 100} style={[s.level, { backgroundColor: talk.suspicion >= ARREST_AT ? U.siren : U.lamp }]} />
             <View style={[s.limit, { left: `${ARREST_AT}%` }]} />
           </View>
+            {change !== 0 && <Rise key={index} style={[s.change, { left: `${Math.min(84, talk.suspicion)}%` }]}><Text maxFontSizeMultiplier={1.1} style={[s.changeText, change < 0 && s.less]}>{change > 0 ? `+${change}` : change}</Text></Rise>}
+          </View>
         </View>
+        {!line && !given && !collapsed && <LifelineButton left={left} onPress={() => { buzz('tap'); setHelping(true); }} />}
         <LeaveButton onPress={() => { buzz('tap'); setAsking(true); }} />
       </View>
       <ScrollView ref={scroll} style={s.fill} contentContainerStyle={s.page} indicatorStyle="white" onContentSizeChange={() => scroll.current?.flashScrollIndicators?.()}>
@@ -102,13 +118,17 @@ export function Interrogation({ file, phone, novice, from, onProgress, onLeave, 
           </>
         ) : (
           question.options(phone, opened.talk).map((o, i) => (
-            <Enter key={`${index}-${o.id}`} delay={90 + i * 60}><Pressable accessibilityRole="button" onPress={() => choose(o)} style={({ pressed }) => [s.option, pressed && s.pressed]}>
-              <Text maxFontSizeMultiplier={1.4} style={s.optionText}>{t(o.text)}</Text>
+            <Enter key={`${index}-${o.id}`} delay={90 + i * 60}><Pressable accessibilityRole="button" disabled={o.id === struck} accessibilityState={{ disabled: o.id === struck }} onPress={() => choose(o)} style={({ pressed }) => [s.option, pressed && s.pressed, o.id === struck && s.struck]}>
+              <Text maxFontSizeMultiplier={1.4} style={[s.optionText, o.id === struck && s.struckText]}>{t(o.text)}</Text>
             </Pressable></Enter>
           ))
         )}
       </ScrollView>
       {(given || collapsed) && <View style={s.next}><Button onPress={collapsed ? () => onEnd(talk) : next}>{t('Continue')}</Button></View>}
+      {helping && (
+        <LifelineSheet choices={[{ kind: 'tongue', ready: !!bad }]} left={left} onMore={onMore} onClose={() => setHelping(false)}
+          onUse={(kind) => { const used = { kind, at: index }; buzz('good'); changed.current = Date.now(); setLine(used); onLine(used); setHelping(false); }} />
+      )}
       {asking && <LeaveAsk onStay={() => setAsking(false)} onLeave={onLeave} />}
     </View>
   );
@@ -123,7 +143,10 @@ const s = StyleSheet.create({
   meter: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   tip: { color: U.ink, backgroundColor: U.haze, borderRadius: 12, padding: 12, fontSize: 15, lineHeight: 21, overflow: 'hidden' },
   meterText: { fontFamily: F.head, color: U.paper, fontSize: 19 },
-  track: { flex: 1, height: 12, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' },
+  change: { position: 'absolute', top: -9 },
+  changeText: { fontFamily: F.title, fontSize: 28, lineHeight: 30, color: U.lamp, textShadowColor: U.ink, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 },
+  less: { color: '#8CFF9E' },
+  track: { height: 12, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' },
   level: { height: 12 },
   limit: { position: 'absolute', top: 0, bottom: 0, width: 2, backgroundColor: U.paper },
   page: { padding: 16, paddingTop: 2, gap: 8, paddingBottom: 8, maxWidth: 520, width: '100%', alignSelf: 'center' },
@@ -141,4 +164,6 @@ const s = StyleSheet.create({
   option: { backgroundColor: U.deep, borderWidth: 1.5, borderColor: U.edge, borderRadius: 8, minHeight: 52, paddingHorizontal: 16, paddingVertical: 10, justifyContent: 'center' },
   optionText: { color: U.paper, fontSize: 17, lineHeight: 23 },
   pressed: { backgroundColor: U.edge },
+  struck: { opacity: 0.45, borderColor: U.siren },
+  struckText: { textDecorationLine: 'line-through' },
 });

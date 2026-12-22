@@ -1,4 +1,5 @@
 import { deletable } from './engine.ts';
+import { isLifeline, type Lifeline } from './lifelines.ts';
 import type { CaseFile, PhoneState, Talk } from './types.ts';
 
 /** Raise when an older save can no longer be read. */
@@ -13,6 +14,8 @@ export type Saved = {
   replied: boolean;
   /** The live message still waiting for an answer on screen. */
   waiting: Waiting | null;
+  /** The lifeline this game has already used. */
+  line: Lifeline | null;
   /** Question to ask next; null while still on the phone. */
   index: number | null;
   talk: Talk;
@@ -51,9 +54,12 @@ export function unpack(raw: string | null, cases: CaseFile[]): Saved | null {
     if (!within(k.suspicion, 100) || typeof k.confessed !== 'boolean' || ![k.claims, k.flags, k.caughtBy, k.helpedBy].every(texts)) return null;
     if (![...k.caughtBy, ...k.helpedBy].every((id) => Object.hasOwn(c.evidence, id))) return null;
 
+    if (d.line != null && !isLifeline(d.line)) return null;
+
     return {
       caseId: c.id, timed: d.timed, elapsed: d.elapsed, replied: d.replied, index: d.index,
       waiting: w && { id: w.id, left: w.left },
+      line: d.line ? { kind: d.line.kind, at: d.line.at } : null,
       phone: { deleted: p.deleted, favor: p.favor, bankRemoved: p.bankRemoved, live },
       talk: { suspicion: k.suspicion, claims: k.claims, flags: k.flags, confessed: k.confessed, caughtBy: k.caughtBy, helpedBy: k.helpedBy },
     };

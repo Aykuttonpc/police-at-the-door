@@ -81,7 +81,9 @@ export function Fold({ gone, fresh = false, gap, style, children }: FoldProps) {
   const tall = useRef(0);
   const k = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    if (!gone || out) return;
+    // Something deleted can come back.
+    if (!gone) { k.setValue(1); setOut(false); setClosing(false); return; }
+    if (out) return;
     if (reduced) { setOut(true); return; }
     setClosing(true);
     const run = Animated.timing(k, { toValue: 0, duration: 230, easing: Easing.in(Easing.quad), useNativeDriver: false });
@@ -116,6 +118,52 @@ export function Typing({ color }: { color: string }) {
         <Animated.View key={at} style={[s.dot, { backgroundColor: color, transform: [{ translateY: k.interpolate({ inputRange: [0, at, at + 0.15, at + 0.3, 1], outputRange: [0, 0, -6, 0, 0] }) }] }]} />
       ))}
     </View>
+  );
+}
+
+type Idle = 'knock' | 'hop' | 'swing';
+const PARTS = [0, 0.1, 0.2, 0.4, 0.5, 0.6, 0.8, 0.9, 1];
+const IDLE: Record<Idle, { time: number; x?: number[]; y?: number[]; turn?: number[] }> = {
+  // Three blows, like a fist on the door.
+  knock: { time: 720, x: [0, 5, 0, 0, 5, 0, 0, 7, 0], turn: [0, 0.9, 0, 0, 0.9, 0, 0, 1.3, 0] },
+  hop: { time: 620, y: [0, -5, -7, 0, -1, -3, 0, 0, 0] },
+  swing: { time: 900, turn: [0, 5, 7, -5, -6, -2, 3, 1, 0] },
+};
+
+/** Moves its content for a moment every few seconds, so a waiting screen is never dead. */
+export function Alive({ kind, every = 5000, delay = 0, style, children }: { kind: Idle; every?: number; delay?: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const still = useStill();
+  const k = useRef(new Animated.Value(0)).current;
+  const { time, x, y, turn } = IDLE[kind];
+  useEffect(() => {
+    if (still) { k.setValue(0); return; }
+    const run = Animated.sequence([Animated.delay(delay), Animated.loop(Animated.sequence([
+      Animated.timing(k, { toValue: 1, duration: time, easing: Easing.linear, useNativeDriver: NATIVE, isInteraction: false }), Animated.delay(every),
+    ]))]);
+    run.start();
+    return () => run.stop();
+  }, [still, kind, every, delay]);
+  const by = (list: number[] = PARTS.map(() => 0)) => k.interpolate({ inputRange: PARTS, outputRange: list });
+  return (
+    <Animated.View style={[style, { transform: [{ translateX: by(x) }, { translateY: by(y) }, { rotate: k.interpolate({ inputRange: PARTS, outputRange: (turn ?? PARTS.map(() => 0)).map((d) => `${d}deg`) }) }] }]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** Floats up and fades; a new `key` plays it again. */
+export function Rise({ style, children }: { style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const k = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const run = Animated.timing(k, { toValue: 1, duration: 1300, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE });
+    run.start();
+    return () => run.stop();
+  }, []);
+  return (
+    <Animated.View style={[style, { pointerEvents: 'none', opacity: k.interpolate({ inputRange: [0, 0.1, 0.65, 1], outputRange: [0, 1, 1, 0] }), transform: reduced ? [] : [
+      { translateY: k.interpolate({ inputRange: [0, 1], outputRange: [6, -16] }) }, { scale: k.interpolate({ inputRange: [0, 0.15, 0.3, 1], outputRange: [0.5, 1.35, 1, 1] }) }] }]}>
+      {children}
+    </Animated.View>
   );
 }
 

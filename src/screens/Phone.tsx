@@ -1,8 +1,9 @@
-import { Press as Pressable, Enter, Fill, Fold, Pulse, Typing, useStill } from '../ui/motion';
+import { Press as Pressable, Alive, Enter, Fill, Fold, Pulse, Typing, useJolt, useStill } from '../ui/motion';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg from 'react-native-svg';
 import { ANSWER_SECONDS, CLIMB_SECONDS, has, liveDue } from '../game/engine';
+import { withoutLace, type Lifeline, type LifelineKind } from '../game/lifelines';
 import type { Saved, Waiting } from '../game/save';
 import type { AppId, CaseFile, Live, PhoneState } from '../game/types';
 import { span, t, when } from '../i18n';
@@ -11,6 +12,7 @@ import { buzz } from '../ui/buzz';
 import { play } from '../ui/sound';
 import { Button } from '../ui/Button';
 import { LeaveAsk, LeaveButton } from '../ui/Leave';
+import { LifelineButton, LifelineSheet } from '../ui/Lifelines';
 import { useWorn } from '../ui/looks';
 import { PHONES } from '../ui/Phones';
 import { F, U } from '../ui/theme';
@@ -31,9 +33,10 @@ type Progress = Pick<Saved, 'elapsed' | 'replied' | 'waiting'>;
 type Props = {
   file: CaseFile; timed: boolean; novice: boolean; onLeave: () => void; phone: PhoneState; onChange: (p: PhoneState) => void; onDone: () => void;
   from: Progress; onProgress: (p: Progress) => void;
+  line: Lifeline | null; left: number; onLine: (l: Lifeline) => void; onMore: () => void;
 };
 
-export function Phone({ file, timed, novice, onLeave, phone, onChange, onDone, from, onProgress }: Props) {
+export function Phone({ file, timed, novice, onLeave, phone, onChange, onDone, from, onProgress, line: usedLine, left: lifelines, onLine, onMore }: Props) {
   const look = PHONES[useWorn().phone];
   const [app, setApp] = useState<AppId | null>(null);
   const [thread, setThread] = useState<string | null>(null);
@@ -42,7 +45,11 @@ export function Phone({ file, timed, novice, onLeave, phone, onChange, onDone, f
   const [replied, setReplied] = useState(from.replied);
   const [waiting, setWaiting] = useState<Waiting | null>(from.waiting);
   const [quietUntil, setQuietUntil] = useState(from.elapsed ? from.elapsed + 3 : 0);
-  const [asking, setAsking] = useState(false);
+  const [leaving, setAsking] = useState(false);
+  const [helping, setHelping] = useState(false);
+  const [line, setLine] = useState(usedLine);
+  const asking = leaving || helping;
+  const buzzing = useJolt();
   const active = useRef(true);
   const list = useRef<ScrollView>(null);
 
@@ -55,8 +62,10 @@ export function Phone({ file, timed, novice, onLeave, phone, onChange, onDone, f
   }, []);
 
   // Something in every case (tea, a dance, a courier) holds the officers for a moment halfway.
-  const tea = timed && elapsed >= TEA_AT && elapsed < TEA_AT + TEA_SECONDS;
-  const climbed = elapsed < TEA_AT ? elapsed : Math.max(TEA_AT, elapsed - TEA_SECONDS);
+  const walked = withoutLace(elapsed, line);
+  const lace = timed && walked === line?.at && walked < elapsed;
+  const tea = timed && walked >= TEA_AT && walked < TEA_AT + TEA_SECONDS;
+  const climbed = walked < TEA_AT ? walked : Math.max(TEA_AT, walked - TEA_SECONDS);
   const left = CLIMB_SECONDS - climbed;
   const arrived = timed && left <= 0;
 
@@ -81,6 +90,7 @@ export function Phone({ file, timed, novice, onLeave, phone, onChange, onDone, f
     if (!due) return;
     onChange({ ...phone, live: { ...phone.live, [due.id]: null } });
     setWaiting({ id: due.id, left: ANSWER_SECONDS });
+    buzzing.hit();
     buzz('message');
     AccessibilityInfo.announceForAccessibility(`${t(due.from)}: ${t(due.text)}`);
   }, [file, phone, elapsed, waiting, quietUntil, arrived, asking]);
@@ -103,6 +113,21 @@ export function Phone({ file, timed, novice, onLeave, phone, onChange, onDone, f
     setPicked(null);
     if (waiting?.id === id) hush();
     onChange({ ...phone, deleted: [...phone.deleted, id] });
+  };
+  const lastGone = phone.deleted[phone.deleted.length - 1];
+  const useLine = (kind: LifelineKind) => {
+    const used = { kind, at: elapsed };
+    buzz('good');
+    setLine(used);
+    onLine(used);
+    setHelping(false);
+    if (kind !== 'undo') return;
+    onChange({ ...phone, deleted: phone.deleted.slice(0, -1) });
+    // Opens the place it came back to, so the player sees what it was.
+    const place = placeOf(file, lastGone);
+    setApp(place.app);
+    setThread(place.thread);
+    setPicked(lastGone);
   };
   const back = () => { setPicked(null); if (thread) setThread(null); else setApp(null); };
   const pick = (id: string) => { buzz('tap'); setPicked(picked === id ? null : id); };
@@ -127,9 +152,10 @@ export function Phone({ file, timed, novice, onLeave, phone, onChange, onDone, f
       <View style={[s.clock, { backgroundColor: look.top }, left <= HURRY_AT && timed && s.clockHot]}>
         <View style={s.clockRow}>
           <Text maxFontSizeMultiplier={1.2} style={s.clockText}>
-            {!timed ? t(file.arrival.waiting) : tea ? t(file.arrival.delay) : t(file.arrival.at, { n: floor })}
+            {!timed ? t(file.arrival.waiting) : lace ? t('Hold on. Shoelace.') : tea ? t(file.arrival.delay) : t(file.arrival.at, { n: floor })}
           </Text>
           {timed && <Pulse beat={left} on={hurry}><Text maxFontSizeMultiplier={1.2} style={[s.clockTime, { color: look.accent }, left <= HURRY_AT && s.timeHot]}>{span(`${Math.floor(Math.max(0, left) / 60)}:${String(Math.max(0, left) % 60).padStart(2, '0')}`)}</Text></Pulse>}
+          {!line && !arrived && <LifelineButton left={lifelines} onPress={() => { buzz('tap'); setHelping(true); }} />}
           <LeaveButton onPress={() => { buzz('tap'); setAsking(true); }} />
         </View>
         {timed && (
@@ -142,7 +168,7 @@ export function Phone({ file, timed, novice, onLeave, phone, onChange, onDone, f
         )}
       </View>
 
-      <View style={s.fill}>
+      <Animated.View style={[s.fill, buzzing.shake]}>
       {app === null ? (
         <Home file={file} novice={novice} phone={phone} onOpen={(a) => { buzz('tap'); setApp(a); }} onDoor={onDone} />
       ) : (
@@ -197,20 +223,32 @@ export function Phone({ file, timed, novice, onLeave, phone, onChange, onDone, f
       {incoming && !arrived && (
         <Incoming key={incoming.id} message={incoming} left={timed ? waiting.left : null} below={app === null ? 0 : BAR} onReply={reply} onIgnore={() => { buzz('tap'); hush(); }} />
       )}
-      </View>
+      </Animated.View>
 
       {arrived && (
         <View style={s.veil} accessibilityViewIsModal>
-          <Enter from="stamp" style={s.bell}>
+          <Enter from="stamp"><Alive kind="knock" every={1300} delay={500} style={s.bell}>
             <Text maxFontSizeMultiplier={1.2} style={s.bellTitle}>{t('Police at the door')}</Text>
             <Text maxFontSizeMultiplier={1.3} style={s.bellBody}>{t(file.arrival.late)}</Text>
             <Button onPress={onDone}>{t('Open the door')}</Button>
-          </Enter>
+          </Alive></Enter>
         </View>
       )}
-      {asking && !arrived && <LeaveAsk onStay={() => setAsking(false)} onLeave={() => { save.current(); onLeave(); }} />}
+      {helping && !arrived && (
+        <LifelineSheet choices={[...(timed ? [{ kind: 'lace' as const, ready: true }] : []), { kind: 'undo', ready: !!lastGone }]} left={lifelines} onUse={useLine} onMore={onMore} onClose={() => setHelping(false)} />
+      )}
+      {leaving && !arrived && <LeaveAsk onStay={() => setAsking(false)} onLeave={() => { save.current(); onLeave(); }} />}
     </View>
   );
+}
+
+/** Where something on the phone is kept. */
+function placeOf(file: CaseFile, id: string): { app: AppId; thread: string | null } {
+  if (file.photos.some((x) => x.id === id)) return { app: 'photos', thread: null };
+  if (file.notes.some((x) => x.id === id)) return { app: 'notes', thread: null };
+  if (file.voices.some((x) => x.id === id)) return { app: 'voices', thread: null };
+  const live = file.live.find((x) => x.id === id || x.answers.some((a) => a.id === id));
+  return { app: 'messages', thread: id.startsWith('fav_') ? id.slice(4) : live?.thread ?? file.threads.find((x) => x.messages.some((m) => m.id === id))?.id ?? null };
 }
 
 /** Live messages of one chat with the player's answers, whether or not they were deleted since. */
@@ -259,7 +297,7 @@ function Home({ file, novice, phone, onOpen, onDoor }: { file: CaseFile; novice:
         <View style={s.grid}>
           {ORDER.filter((a) => a !== 'bank' || !phone.bankRemoved).map((a, i) => (
             <Enter key={a} from="pop" delay={60 + i * 45}><Pressable accessibilityRole="button" accessibilityLabel={t(NAMES[a])} onPress={() => onOpen(a)} style={({ pressed }) => [s.icon, pressed && s.dim]}>
-              <AppIcon id={a} />
+              <Alive kind="hop" every={4200} delay={1600 + i * 130}><AppIcon id={a} /></Alive>
               <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={s.iconText}>{t(NAMES[a])}</Text>
             </Pressable></Enter>
           ))}
@@ -267,9 +305,9 @@ function Home({ file, novice, phone, onOpen, onDoor }: { file: CaseFile; novice:
       </View>
       <View style={s.homeFoot}>
         {novice && <Text maxFontSizeMultiplier={1.3} style={s.homeHint}>{t('Not everything here hurts you. Keep what could help.')}</Text>}
-        <Text maxFontSizeMultiplier={1.3} style={s.homeHint}>
+        <Pulse beat={phone.deleted.length} on={phone.deleted.length > 0}><Text maxFontSizeMultiplier={1.3} style={s.homeHint}>
           {phone.deleted.length === 0 ? t('Tap what you want gone, then tap Delete.') : t('Items deleted tonight: {n}', { n: phone.deleted.length })}
-        </Text>
+        </Text></Pulse>
         <Button onPress={onDoor}>{t('I’m ready, open the door')}</Button>
       </View>
     </ScrollView>

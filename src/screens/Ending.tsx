@@ -1,10 +1,11 @@
-import { Enter } from '../ui/motion';
+import { Alive, Enter } from '../ui/motion';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { CaseFile, Talk } from '../game/types';
 import { t } from '../i18n';
 import { Album } from '../ui/Album';
 import { EndingArt } from '../ui/Art';
 import { Button } from '../ui/Button';
+import { Confetti } from '../ui/Confetti';
 import { Cases } from '../ui/Cases';
 import { More } from '../ui/More';
 import { ShareBox } from '../ui/ShareBox';
@@ -32,8 +33,9 @@ export function Ending({ file, talk, found, onAgain, onHome, onCase }: Props) {
     </ScrollView>
     <Enter delay={300} style={s.actions}>
       <Button kind="plain" onPress={onHome}>{t('Main menu')}</Button>
-      <Button style={s.fill} onPress={onAgain}>{t('Try it another way')}</Button>
+      <Alive kind="hop" every={3200} delay={2400} style={s.fill}><Button onPress={onAgain}>{t('Try it another way')}</Button></Alive>
     </Enter>
+    {!file.endings[ending].bad && <Confetti />}
     </View>
   );
 }

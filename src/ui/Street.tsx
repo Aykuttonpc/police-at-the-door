@@ -81,6 +81,20 @@ export function Street({ red, blue, still }: Siren & { still: boolean }) {
     run.start();
     return () => run.stop();
   }, [still]);
+  // She paces in front of the door, bobbing with every step.
+  const walk = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (still) { walk.setValue(0); return; }
+    const leg = (toValue: number) => Animated.timing(walk, { toValue, duration: 3000, easing: Easing.linear, useNativeDriver: NATIVE, isInteraction: false });
+    const loop = Animated.loop(Animated.sequence([Animated.delay(1600), leg(1), Animated.delay(900), leg(0)]));
+    loop.start();
+    return () => loop.stop();
+  }, [still]);
+  const steps = Array.from({ length: 13 }, (_, i) => i / 12);
+  const pace = { transform: [
+    { translateX: walk.interpolate({ inputRange: [0, 1], outputRange: [0, 62] }) },
+    { translateY: walk.interpolate({ inputRange: steps, outputRange: steps.map((_, i) => (i % 2 ? -3 : 0)) }) },
+  ] };
   return (
     <View style={s.street}>
       <Svg width="100%" height="100%" viewBox="0 0 360 112">
@@ -88,11 +102,13 @@ export function Street({ red, blue, still }: Siren & { still: boolean }) {
         <Path d="M262 88 V12 H334 V88 Z" fill={U.ink} /><Path d="M268 88 V18 H328 V88 Z" fill={U.lamp} /><Path d="M298 18 V88" stroke={U.ink} strokeWidth={4} />
         <Path d="M252 12 H344 V4 H252 Z" fill={U.siren} />
         <Path d="M268 88 H328 L300 96 H196 Z" fill={U.lamp} opacity={0.5} />
+      </Svg>
+      <Animated.View style={[StyleSheet.absoluteFill, pace]}><Svg width="100%" height="100%" viewBox="0 0 360 112">
         <G transform="translate(236 90)">
           <Ellipse cy={1} rx={18} ry={3} fill={U.ink} opacity={0.5} />
           <SmallOfficer look={cop} />
         </G>
-      </Svg>
+      </Svg></Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateX: drive.interpolate({ inputRange: [0, 1], outputRange: [-320, 0] }) }] }]}>
         <Svg width="100%" height="100%" viewBox="0 0 360 112" style={StyleSheet.absoluteFill}>
           <Car look={car} />

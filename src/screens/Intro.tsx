@@ -1,4 +1,4 @@
-import { Press as Pressable, Enter, useStill } from '../ui/motion';
+import { Press as Pressable, Alive, Enter, useStill } from '../ui/motion';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { CaseFile } from '../game/types';
@@ -37,7 +37,7 @@ export function Intro({ file, found, onBack, onStart }: Props) {
     </ScrollView>
     <Enter delay={200} style={s.actions}>
       <Button kind="plain" onPress={() => onStart(false)}>{t('No timer')}</Button>
-      <Button style={s.fill} onPress={() => onStart(true)}>{t('Unlock the phone')}</Button>
+      <Alive kind="hop" every={2600} delay={1800} style={s.fill}><Button onPress={() => onStart(true)}>{t('Unlock the phone')}</Button></Alive>
     </Enter>
     </View>
   );
