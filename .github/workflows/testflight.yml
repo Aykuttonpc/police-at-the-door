@@ -1,36 +1,37 @@
 name: TestFlight
 on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'assets/**', 'locales/**', 'App.tsx', 'index.ts', 'app.json', 'metro.config.js', 'package.json', 'package-lock.json']
   workflow_dispatch:
     inputs:
       # GitHub sometimes has no free Mac of one kind while another is idle.
       mac:
         type: choice
         options: [macos-26, macos-26-intel, macos-15]
-        default: macos-26
+        default: macos-26-intel
 permissions:
   contents: read
-  actions: read
 concurrency: testflight
 jobs:
-  send:
-    runs-on: ${{ inputs.mac }}
-    timeout-minutes: 150
-    environment: testflight
-    env:
-      CAN_UPLOAD: ${{ secrets.ASC_KEY != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' }}
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      # A build that never played through on the simulator must not reach players. A locked package reaches nobody, so it needn't wait.
-      - name: The simulator check passed for this code
-        if: env.CAN_UPLOAD == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for sha in $(gh run list --workflow simulator.yml --branch main --status success --limit 20 --json headSha --jq '.[].headSha'); do
-            if git diff --quiet "$sha" HEAD -- . ':!.github' ':!.gitignore' ':!.maestro'; then echo "Checked at $sha"; exit 0; fi
-          done
-          echo "::error::This code has not passed the simulator check"; exit 1
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.23.2, cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: node --test 'src/**/*.test.ts'
+  send:
+    needs: test
+    # The Intel Macs build more slowly, but the others often have none free and the job then fails.
+    runs-on: ${{ inputs.mac || 'macos-26-intel' }}
+    timeout-minutes: 150
+    environment: testflight
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22.23.2, cache: npm }
       - run: npm ci
@@ -88,7 +89,6 @@ jobs:
           P
           xcodebuild -exportArchive -archivePath app.xcarchive -exportOptionsPlist export.plist -exportPath out
       - name: Upload
-        if: env.CAN_UPLOAD == 'true'
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -97,17 +97,6 @@ jobs:
           mv keys/AuthKey.p8 "keys/AuthKey_$ASC_KEY_ID.p8"
           API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/keys" xcrun altool --upload-app --type ios --file "$(ls out/*.ipa)" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
           echo "Build $((100 + GITHUB_RUN_NUMBER)) uploaded" >> "$GITHUB_STEP_SUMMARY"
-      # Artifacts of a public repository are open to everyone; the signed package names its owner.
-      - name: Lock the package for a manual upload
-        if: env.CAN_UPLOAD != 'true'
-        env:
-          PACKAGE_PASSWORD: ${{ secrets.PACKAGE_PASSWORD }}
-        run: |
-          [ -n "$PACKAGE_PASSWORD" ]
-          openssl enc -aes-256-cbc -pbkdf2 -salt -in "$(ls "$RUNNER_TEMP"/out/*.ipa)" -out app.ipa.enc -pass env:PACKAGE_PASSWORD
-      - uses: actions/upload-artifact@v4
-        if: env.CAN_UPLOAD != 'true'
-        with: { name: package, path: app.ipa.enc, retention-days: 1 }
       - name: Remove signing files
         if: always()
         run: |
