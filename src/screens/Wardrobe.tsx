@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../ui/Text';
 import { t } from '../i18n';
 import { Button } from '../ui/Button';
@@ -18,6 +19,9 @@ const COLUMNS = 5;
 /** Looks only change what is drawn, never the odds at the door. */
 export function Wardrobe({ closet, caseId, onChange, onBack }: Props) {
   const { width, height } = useWindowDimensions();
+  const inset = useSafeAreaInsets();
+  // Measured, not worked out: notches and large text take a different amount on every phone.
+  const [room, setRoom] = useState(0);
   const [tab, setTab] = useState<Tab>('sets');
   const [tried, setTried] = useState<string>((SETS.find((x) => wearsSet(closet, x.outfit)) ?? SETS[0]).id);
   const set = tab === 'sets' ? SETS.find((x) => x.id === tried) ?? SETS[0] : null;
@@ -30,8 +34,8 @@ export function Wardrobe({ closet, caseId, onChange, onBack }: Props) {
   const mine = owns(look.id);
   const inner = Math.min(width, 520) - 40;
   const rows = Math.ceil(list.length / COLUMNS);
-  const small = Math.min(Math.floor((inner - (COLUMNS - 1) * 8) / COLUMNS) - 6, Math.floor((height - 420) / 3.2));
-  const big = Math.max(height < 600 ? 84 : 110, Math.min(inner, height - rows * (small + 30) - 330));
+  const small = Math.min(Math.floor((inner - (COLUMNS - 1) * 8) / COLUMNS) - 6, Math.floor((height - inset.top - inset.bottom - 420) / 3.2));
+  const big = Math.floor(Math.min(inner, room - 16));
   const picture = (id: string, size: number) => (tab === 'sets' ? <SetCard outfit={outfitOf(id)} caseId={caseId} size={size} /> : <LookCard kind={tab} id={id} caseId={caseId} size={size} />);
   const turn = (to: Tab) => {
     buzz('tap');
@@ -56,8 +60,8 @@ export function Wardrobe({ closet, caseId, onChange, onBack }: Props) {
           </Pressable>
         ))}
       </View>
-      <View style={s.stage}>
-        <Enter key={tab + look.id} from="pop" style={s.frame}>{picture(look.id, big)}</Enter>
+      <View style={s.stage} onLayout={(e) => setRoom(e.nativeEvent.layout.height)}>
+        {big > 0 && <Enter key={tab + look.id} from="pop" style={s.frame}>{picture(look.id, big)}</Enter>}
       </View>
       <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={s.name}>{look.name()}</Text>
       <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={s.note}>{note}</Text>
@@ -93,7 +97,7 @@ const s = StyleSheet.create({
   tight: { fontSize: 15 },
   tabText: { fontFamily: F.head, fontSize: 17, color: U.soft },
   dark: { color: U.ink },
-  stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  stage: { flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center' },
   frame: { borderWidth: 4, borderColor: U.paper, borderRadius: 12 },
   name: { fontFamily: F.title, fontSize: 28, lineHeight: 32, color: U.paper, textAlign: 'center' },
   note: { fontSize: 15, lineHeight: 20, color: U.soft, textAlign: 'center', marginBottom: 5 },
