@@ -4,12 +4,12 @@ appId: com.poliskapida.app
 - extendedWaitUntil: { visible: "Whose phone are you wiping.*", timeout: 60000 }
 - takeScreenshot: proof/1-menu
 - tapOn: "The Elevator Fund.*"
-- extendedWaitUntil: { visible: "Play without a timer", timeout: 20000 }
+- extendedWaitUntil: { visible: "No timer", timeout: 20000 }
 - waitForAnimationToEnd: { timeout: 5000 }
 # Gives the 3D scene time to replace the drawing.
 - extendedWaitUntil: { visible: "3D has no text to wait for", timeout: 8000, optional: true }
 - takeScreenshot: proof/1b-intro
-- tapOn: "Play without a timer"
+- tapOn: "No timer"
 - waitForAnimationToEnd
 - takeScreenshot: proof/2-phone
 - tapOn: "I’m ready.*"

@@ -4,12 +4,12 @@ appId: com.poliskapida.app
 - launchApp
 - extendedWaitUntil: { visible: "Whose phone are you wiping.*", timeout: 60000 }
 - tapOn: "The Elevator Fund.*"
-- extendedWaitUntil: { visible: "Play without a timer", timeout: 20000 }
+- extendedWaitUntil: { visible: "No timer", timeout: 20000 }
 - back
 - extendedWaitUntil: { visible: "Whose phone are you wiping.*", timeout: 20000 }
 - tapOn: "The Elevator Fund.*"
-- extendedWaitUntil: { visible: "Play without a timer", timeout: 20000 }
-- tapOn: "Play without a timer"
+- extendedWaitUntil: { visible: "No timer", timeout: 20000 }
+- tapOn: "No timer"
 - extendedWaitUntil: { visible: "I’m ready.*", timeout: 20000 }
 - back
 - extendedWaitUntil: { visible: "Leave this case.*", timeout: 10000 }
