@@ -5,24 +5,26 @@ import { Text } from '../ui/Text';
 import { t } from '../i18n';
 import { Button } from '../ui/Button';
 import { buzz } from '../ui/buzz';
+import { LifelineShelf, LifelineTab } from '../ui/Lifelines';
 import { LookCard, SetCard } from '../ui/LookCard';
 import { apartPrice, has, hasSet, KINDS, LOOKS, lookPrice, setPrice, SETS, wear, wearSet, wearsSet, type Closet, type Kind } from '../ui/looks';
 import { Enter, Press as Pressable } from '../ui/motion';
 import { F, U } from '../ui/theme';
 
-type Props = { closet: Closet; caseId: string; onChange: (c: Closet) => void; onBack: () => void };
+type Props = { closet: Closet; caseId: string; left: number; onMore: () => void; onChange: (c: Closet) => void; onBack: () => void };
 type Tab = 'sets' | Kind;
 const TABS: Tab[] = ['sets', ...KINDS];
 const label = (tab: Tab) => ({ sets: t('Sets'), cop: t('Officer'), you: t('You'), car: t('Car'), phone: t('Phone'), sky: t('Night') })[tab];
 const COLUMNS = 5;
 
 /** Looks only change what is drawn, never the odds at the door. */
-export function Wardrobe({ closet, caseId, onChange, onBack }: Props) {
+export function Wardrobe({ closet, caseId, left, onMore, onChange, onBack }: Props) {
   const { width, height } = useWindowDimensions();
   const inset = useSafeAreaInsets();
   // Measured, not worked out: notches and large text take a different amount on every phone.
   const [room, setRoom] = useState(0);
   const [tab, setTab] = useState<Tab>('sets');
+  const [jokers, setJokers] = useState(false);
   const [tried, setTried] = useState<string>((SETS.find((x) => wearsSet(closet, x.outfit)) ?? SETS[0]).id);
   const set = tab === 'sets' ? SETS.find((x) => x.id === tried) ?? SETS[0] : null;
   const list: { id: string; name: () => string }[] = tab === 'sets' ? SETS : LOOKS[tab];
@@ -39,6 +41,7 @@ export function Wardrobe({ closet, caseId, onChange, onBack }: Props) {
   const picture = (id: string, size: number) => (tab === 'sets' ? <SetCard outfit={outfitOf(id)} caseId={caseId} size={size} /> : <LookCard kind={tab} id={id} caseId={caseId} size={size} />);
   const turn = (to: Tab) => {
     buzz('tap');
+    setJokers(false);
     setTab(to);
     setTried(to === 'sets' ? (SETS.find((x) => wearsSet(closet, x.outfit)) ?? SETS[0]).id : closet[to]);
   };
@@ -52,14 +55,18 @@ export function Wardrobe({ closet, caseId, onChange, onBack }: Props) {
   return (
     <View style={s.page}>
       <Pressable accessibilityRole="button" onPress={onBack} style={s.back}><Text maxFontSizeMultiplier={1.3} style={s.backText}>{t('Main menu')}</Text></Pressable>
-      <Text maxFontSizeMultiplier={1.1} accessibilityRole="header" style={s.title}>{t('Shop')}</Text>
+      <View style={s.top}>
+        <Text maxFontSizeMultiplier={1.1} accessibilityRole="header" style={s.title}>{t('Shop')}</Text>
+        <LifelineTab left={left} on={jokers} onPress={() => { buzz('tap'); setJokers(true); }} />
+      </View>
       <View style={s.tabs}>
         {TABS.map((w) => (
-          <Pressable key={w} accessibilityRole="tab" accessibilityState={{ selected: w === tab }} onPress={() => turn(w)} style={[s.tab, width < 360 && s.slim, w === tab && s.tabOn]}>
-            <Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.tabText, TABS.map(label).join('').length > 30 && s.tight, w === tab && s.dark]}>{label(w)}</Text>
+          <Pressable key={w} accessibilityRole="tab" accessibilityState={{ selected: !jokers && w === tab }} onPress={() => turn(w)} style={[s.tab, width < 360 && s.slim, !jokers && w === tab && s.tabOn]}>
+            <Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.tabText, TABS.map(label).join('').length > 30 && s.tight, !jokers && w === tab && s.dark]}>{label(w)}</Text>
           </Pressable>
         ))}
       </View>
+      {jokers ? <LifelineShelf left={left} onMore={() => { buzz('good'); onMore(); }} /> : <>
       <View style={s.stage} onLayout={(e) => setRoom(e.nativeEvent.layout.height)}>
         {big > 0 && <Enter key={tab + look.id} from="pop" style={s.frame}>{picture(look.id, big)}</Enter>}
       </View>
@@ -80,6 +87,7 @@ export function Wardrobe({ closet, caseId, onChange, onBack }: Props) {
       {wears(look.id)
         ? <Button kind="plain" onPress={onBack}>{t('All set. Back to the menu')}</Button>
         : <Button onPress={put}>{mine ? t('Use it') : t('Get it for {price}', { price })}</Button>}
+      </>}
       <Text maxFontSizeMultiplier={1.2} style={s.free}>{t('Everything is free while we test. Nothing is charged.')}</Text>
     </View>
   );
@@ -89,6 +97,7 @@ const s = StyleSheet.create({
   page: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 8 },
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   backText: { fontSize: 16, color: U.haze },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   title: { fontFamily: F.title, fontSize: 40, lineHeight: 43, color: U.paper },
   tabs: { flexDirection: 'row', gap: 5, marginTop: 6 },
   tab: { flexGrow: 1, flexShrink: 1, minHeight: 44, paddingHorizontal: 5, borderRadius: 7, borderWidth: 1.5, borderColor: U.edge, alignItems: 'center', justifyContent: 'center' },

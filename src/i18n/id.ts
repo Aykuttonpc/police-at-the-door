@@ -489,6 +489,7 @@ export const ID: Record<string, string> = {
   'Bite your tongue': 'Gigit lidah',
   'Crosses out the worst answer to this question.': 'Mencoret jawaban terburuk untuk pertanyaan ini.',
   'Get 5 for {price}': 'Beli 5 seharga {price}',
+  'Two free ones every day. They come back at midnight.': 'Dua gratis setiap hari. Terisi lagi tengah malam.',
   'Everything is free while we test. Nothing is charged.': 'Semua gratis selama masa uji coba. Tidak ada tagihan.',
   'Witch hunter': 'Pemburu penyihir',
   'Here for the lasagna': 'Datang demi lasagna',

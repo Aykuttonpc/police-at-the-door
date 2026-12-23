@@ -1,6 +1,6 @@
 import { useBack } from './back';
 import { useEffect } from 'react';
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 import { LACE_SECONDS, type LifelineKind } from '../game/lifelines';
 import { t } from '../i18n';
@@ -12,9 +12,50 @@ import { F, U } from './theme';
 export function LifelineButton({ left, onPress }: { left: number; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={t('Lifelines left: {n}', { n: left })} onPress={onPress} style={({ pressed }) => [s.touch, pressed && s.dim]}>
-      <View style={s.back} />
-      <View style={s.card}><Text allowFontScaling={false} style={s.count}>{left}</Text></View>
+      <Cards left={left} />
     </Pressable>
+  );
+}
+
+function Cards({ left }: { left: number }) {
+  return (
+    <>
+      <View style={s.back} />
+      <View style={s.card}><Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={s.count}>{left}</Text></View>
+    </>
+  );
+}
+
+/** The way to the lifelines in the shop. It carries the same cards as in the game, so one teaches the other. */
+export function LifelineTab({ left, on, onPress }: { left: number; on: boolean; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${t('Lifelines')}. ${t('Lifelines left: {n}', { n: left })}`} onPress={onPress} style={[s.tab, on && s.tabOn]}>
+      <View style={s.cards}><Cards left={left} /></View>
+      <Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.tabText, on && s.tabTextOn]}>{t('Lifelines')}</Text>
+    </Pressable>
+  );
+}
+
+/** What each lifeline does and how many are left. They are used in the game, never here. */
+export function LifelineShelf({ left, onMore }: { left: number; onMore: () => void }) {
+  return (
+    <>
+      <ScrollView style={s.shelf} contentContainerStyle={s.shelfIn} showsVerticalScrollIndicator={false}>
+        <Text maxFontSizeMultiplier={1.2} accessibilityLiveRegion="polite" style={s.left}>{t('Lifelines left: {n}', { n: left })}</Text>
+        <Text maxFontSizeMultiplier={1.2} style={s.daily}>{t('Two free ones every day. They come back at midnight.')}</Text>
+        {(Object.keys(TEXT) as LifelineKind[]).map((kind, i) => {
+          const [name, note] = TEXT[kind]();
+          return (
+            <Enter key={kind} from="right" delay={i * 60} style={s.about}>
+              <Text maxFontSizeMultiplier={1.2} style={[s.name, s.light]}>{name}</Text>
+              <Text maxFontSizeMultiplier={1.2} style={[s.note, s.light]}>{note}</Text>
+            </Enter>
+          );
+        })}
+        <Text maxFontSizeMultiplier={1.2} style={s.daily}>{t('Pick carefully. You only get one per game.')}</Text>
+      </ScrollView>
+      <Button onPress={onMore}>{t('Get 5 for {price}', { price: lookPrice() })}</Button>
+    </>
   );
 }
 
@@ -62,6 +103,17 @@ const s = StyleSheet.create({
   back: { position: 'absolute', width: 23, height: 30, borderRadius: 5, backgroundColor: U.siren, transform: [{ rotate: '-14deg' }, { translateX: -4 }] },
   card: { width: 23, height: 30, borderRadius: 5, backgroundColor: U.lamp, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '6deg' }] },
   count: { fontFamily: F.title, fontSize: 20, lineHeight: 24, color: U.ink },
+  tab: { flexShrink: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 8, paddingRight: 12, borderRadius: 7, borderWidth: 1.5, borderColor: U.lamp },
+  tabOn: { backgroundColor: U.paper, borderColor: U.paper },
+  tabText: { flexShrink: 1, fontFamily: F.head, fontSize: 19, color: U.lamp },
+  tabTextOn: { color: U.ink },
+  cards: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
+  shelf: { flex: 1, marginVertical: 2 },
+  shelfIn: { flexGrow: 1, justifyContent: 'center', gap: 6 },
+  about: { backgroundColor: U.night, borderRadius: 8, borderWidth: 1.5, borderColor: U.edge, paddingHorizontal: 14, paddingVertical: 6 },
+  light: { color: U.paper },
+  left: { fontFamily: F.title, fontSize: 28, lineHeight: 32, color: U.paper, textAlign: 'center' },
+  daily: { fontSize: 15, lineHeight: 20, color: U.soft, textAlign: 'center' },
   veil: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(8,10,46,0.88)', justifyContent: 'center', padding: 24 },
   box: { backgroundColor: U.paper, borderRadius: 8, padding: 20, gap: 10, maxWidth: 420, width: '100%', alignSelf: 'center' },
   title: { fontFamily: F.title, fontSize: 31, lineHeight: 36, color: U.ink },

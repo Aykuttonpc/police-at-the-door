@@ -1,7 +1,11 @@
 appId: com.poliskapida.app
 ---
-- stopApp
-- launchApp
+# The tool sometimes drops the launch before it reaches the device. Only the launch is tried again, never a check.
+- retry:
+    maxRetries: 1
+    commands:
+      - stopApp
+      - launchApp
 - extendedWaitUntil: { visible: "Whose phone are you wiping.*", timeout: 60000 }
 - tapOn: "The Elevator Fund.*"
 - extendedWaitUntil: { visible: "No timer", timeout: 20000 }

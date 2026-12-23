@@ -489,6 +489,7 @@ export const JA: Record<string, string> = {
   'Bite your tongue': '口は災いのもと',
   'Crosses out the worst answer to this question.': 'この質問で一番まずい答えに線を引く。',
   'Get 5 for {price}': '{price}で5つ手に入れる',
+  'Two free ones every day. They come back at midnight.': '毎日2つ無料。深夜0時に補充。',
   'Everything is free while we test. Nothing is charged.': 'テスト中はすべて無料。請求はない。',
   'Witch hunter': '魔女ハンター',
   'Here for the lasagna': 'ラザニア目当て',

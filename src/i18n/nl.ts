@@ -489,6 +489,7 @@ export const NL: Record<string, string> = {
   'Bite your tongue': 'Op je tong bijten',
   'Crosses out the worst answer to this question.': 'Streept het slechtste antwoord op deze vraag door.',
   'Get 5 for {price}': '5 stuks voor {price}',
+  'Two free ones every day. They come back at midnight.': 'Elke dag twee gratis. Om middernacht krijg je nieuwe.',
   'Everything is free while we test. Nothing is charged.': 'Tijdens de test is alles gratis. Er wordt niets afgeschreven.',
   'Witch hunter': 'Heksenjager',
   'Here for the lasagna': 'Komt voor de lasagne',
