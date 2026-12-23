@@ -1,6 +1,7 @@
 import { Press as Pressable, Enter, Fill, Pulse, Rise, useJolt, useStill } from '../ui/motion';
 import { useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useBack } from '../ui/back';
 import { Text } from '../ui/Text';
 import { ARREST_AT, answer, isOver, nextIndex, openQuestion } from '../game/engine';
 import { worst, type Lifeline } from '../game/lifelines';
@@ -34,6 +35,7 @@ export function Interrogation({ file, phone, novice, from, line: usedLine, left,
   const [asking, setAsking] = useState(false);
   const [line, setLine] = useState(usedLine);
   const [helping, setHelping] = useState(false);
+  useBack(() => setAsking(true));
   const changed = useRef(0);
   const still = useStill();
   const jolt = useJolt();

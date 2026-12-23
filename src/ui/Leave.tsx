@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 import { t } from '../i18n';
+import { useBack } from './back';
 import { Button } from './Button';
 import { F, U } from './theme';
 
@@ -16,6 +17,7 @@ export function LeaveButton({ onPress }: { onPress: () => void }) {
 
 /** Drawn inside the screen, because the browser build has no system alert. */
 export function LeaveAsk({ note, onStay, onLeave }: { note?: string; onStay: () => void; onLeave: () => void }) {
+  useBack(onStay);
   useEffect(() => { AccessibilityInfo.announceForAccessibility(t('Leave this case?')); }, []);
   return (
     <View style={s.veil} accessibilityViewIsModal onAccessibilityEscape={onStay}>

@@ -1,3 +1,4 @@
+import { useBack } from './back';
 import { useEffect } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
@@ -27,6 +28,7 @@ type Props = { choices: { kind: LifelineKind; ready: boolean }[]; left: number; 
 
 /** Never says which answer or clue is the right one, and a game takes only one, so money can't buy a way out. */
 export function LifelineSheet({ choices, left, onUse, onMore, onClose }: Props) {
+  useBack(onClose);
   useEffect(() => { AccessibilityInfo.announceForAccessibility(t('Lifelines')); }, []);
   return (
     <View style={s.veil} accessibilityViewIsModal onAccessibilityEscape={onClose}>

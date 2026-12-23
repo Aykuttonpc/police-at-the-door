@@ -1,6 +1,7 @@
 import { Press as Pressable, Enter, Fill } from '../ui/motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useBack } from '../ui/back';
 import { Text } from '../ui/Text';
 import { CASES } from '../cases';
 import { BANK, DUEL, duelOptions, itemOf, otherCase, pickQuestions, resolve, suspicion, winner, type Call, type Round } from '../game/duel';
@@ -59,6 +60,7 @@ export function Duel({ onHome }: { onHome: () => void }) {
   const wipe = (id: string) => setPhone((p) => (id === BANK ? { ...p, bankRemoved: true } : { ...p, deleted: [...p.deleted, id] }));
   const collect = (id: string) => setDossier((d) => (d.includes(id) ? d.filter((x) => x !== id) : d.length < DUEL.dossier ? [...d, id] : d));
   const leave = () => { buzz('tap'); setAsking(true); };
+  useBack(() => { if (phase === 'setup' || phase === 'result') onHome(); else leave(); });
 
   return (
     <View style={s.fill}>

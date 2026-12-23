@@ -24,6 +24,7 @@ import { PHONES } from './src/ui/Phones';
 import { SKIES } from './src/ui/Skies';
 import { NEW_CLOSET, Worn, openCloset, type Closet } from './src/ui/looks';
 import { Enter } from './src/ui/motion';
+import { useBack } from './src/ui/back';
 import { Crash } from './src/ui/Crash';
 import { music, play, setSound, startSound } from './src/ui/sound';
 import { U } from './src/ui/theme';
@@ -64,6 +65,7 @@ function Game() {
   const found = seen[entry.id] ?? [];
   const novice = Object.values(seen).every((e) => e.length === 0);
   const goHome = () => { setHalf(run.current); setScreen('menu'); };
+  useBack(() => { if (screen === 'menu') return false; goHome(); });
   setLang(lang);
   setCase(entry.tr);
 

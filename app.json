@@ -45,6 +45,16 @@
     },
     "android": {
       "package": "com.poliskapida.app",
+      "adaptiveIcon": {
+        "backgroundImage": "./assets/icon-back.png",
+        "foregroundImage": "./assets/icon-front.png",
+        "backgroundColor": "#0E1454"
+      },
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "permissions": [
         "android.permission.MODIFY_AUDIO_SETTINGS"
       ]

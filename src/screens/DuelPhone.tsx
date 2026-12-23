@@ -1,6 +1,7 @@
 import { Press as Pressable, Enter, Fold, Pulse } from '../ui/motion';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useBack } from '../ui/back';
 import { Text } from '../ui/Text';
 import { BANK, DUEL, canWipe, wipesUsed } from '../game/duel';
 import { has } from '../game/engine';
@@ -43,6 +44,7 @@ export function DuelPhone({ file, phone, seconds, paused, dossier, onAct, onDone
 
   const pick = (id: string) => { buzz('tap'); setPicked(picked === id ? null : id); };
   const back = () => { setPicked(null); if (thread) setThread(null); else setApp(null); };
+  useBack(() => { if (app) back(); else onLeave(); });
   const act = (id: string) => {
     buzz(dossier ? 'tap' : 'delete');
     setPicked(null);

@@ -1,6 +1,7 @@
 import { Press as Pressable, Alive, Enter, Fill, Fold, Pulse, Typing, useJolt, useStill } from '../ui/motion';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useBack } from '../ui/back';
 import { Text } from '../ui/Text';
 import Svg from 'react-native-svg';
 import { ANSWER_SECONDS, CLIMB_SECONDS, has, liveDue } from '../game/engine';
@@ -131,6 +132,7 @@ export function Phone({ file, timed, novice, onLeave, phone, onChange, onDone, f
     setPicked(lastGone);
   };
   const back = () => { setPicked(null); if (thread) setThread(null); else setApp(null); };
+  useBack(() => { if (arrived) return; if (app) back(); else setAsking(true); });
   const pick = (id: string) => { buzz('tap'); setPicked(picked === id ? null : id); };
   // An opened photo moves to the top of the list, out of sight of a player who has scrolled down.
   const pickPhoto = (id: string) => { pick(id); list.current?.scrollTo({ y: 0, animated: true }); };
@@ -427,7 +429,7 @@ function Cards({ items, empty, picked, onPick, onRemove }: PickProps & { empty: 
 }
 
 const s = StyleSheet.create({
-  incoming: { position: 'absolute', left: 10, right: 10, maxWidth: 540, marginHorizontal: 'auto', backgroundColor: U.paper, borderRadius: 16, borderWidth: 2, borderColor: U.lamp, padding: 12, gap: 8, overflow: 'hidden', elevation: 8, boxShadow: '0 6px 18px rgba(8,10,46,0.35)' },
+  incoming: { position: 'absolute', left: 10, right: 10, maxWidth: 540, marginHorizontal: 'auto', backgroundColor: U.paper, borderRadius: 16, borderWidth: 2, borderColor: U.lamp, padding: 12, gap: 8, overflow: 'hidden', boxShadow: '0 6px 18px rgba(8,10,46,0.35)' },
   incomingTop: { flexDirection: 'row', gap: 6 },
   ignore: { width: 44, height: 44, marginTop: -8, marginRight: -8, alignItems: 'center', justifyContent: 'center' },
   ignoreText: { fontSize: 17, color: U.inkSoft },

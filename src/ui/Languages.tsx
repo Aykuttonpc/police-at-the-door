@@ -1,3 +1,4 @@
+import { useBack } from './back';
 import { Press as Pressable, Enter } from './motion';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
@@ -8,6 +9,7 @@ type Props = { lang: Lang; onPick: (l: Lang) => void; onClose: () => void };
 
 /** Drawn inside the screen, like the other questions the game asks. */
 export function Languages({ lang, onPick, onClose }: Props) {
+  useBack(onClose);
   return (
     <View style={s.veil} accessibilityViewIsModal onAccessibilityEscape={onClose}>
       <Enter from="pop" style={s.box}>
