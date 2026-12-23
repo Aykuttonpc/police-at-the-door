@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hasSet, KINDS, LOOKS, NEW_CLOSET, openCloset, SETS, wear, wearSet, wearsSet } from './looks.ts';
+import { dressed, hasSet, KINDS, LOOKS, NEW_CLOSET, openCloset, SETS, wear, wearSet, wearsSet } from './looks.ts';
 
 test('a saved closet comes back as it was', () => {
   const kept = wear(wear(NEW_CLOSET, 'cop', 'noir'), 'car', 'taxi');
@@ -8,7 +8,18 @@ test('a saved closet comes back as it was', () => {
 });
 
 test('a missing, broken or foreign closet opens with the first clothes', () => {
-  for (const raw of [null, '', 'x', 'null', '[]', '{"cop":"noir"}', '{"cop":"crown","owned":["crown"]}', '{"owned":"noir"}', '{"car":"noir"}']) assert.deepEqual(openCloset(raw), NEW_CLOSET);
+  for (const raw of [null, '', 'x', 'null', '[]', '{"cop":"crown","owned":["crown"]}', '{"owned":"noir"}', '{"car":"noir"}']) assert.deepEqual(openCloset(raw), NEW_CLOSET);
+  assert.deepEqual(dressed(openCloset('{"cop":"noir"}'), false), { ...NEW_CLOSET, all: false });
+});
+
+test('a pass lends every look and takes back only what was not bought', () => {
+  const own = wear(NEW_CLOSET, 'car', 'taxi');
+  const lent = wear(dressed(own, true), 'cop', 'noir');
+  assert.deepEqual([lent.cop, lent.owned], ['noir', ['taxi']]);
+  const kept = openCloset(JSON.stringify(lent));
+  const after = dressed(kept, false);
+  assert.deepEqual([after.cop, after.car], ['uniform', 'taxi']);
+  assert.ok(!hasSet(after, SETS[0].outfit) && hasSet(dressed(kept, true), SETS[0].outfit));
 });
 
 test('no two looks share a name in the closet', () => {

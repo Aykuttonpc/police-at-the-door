@@ -9,6 +9,7 @@ import { t } from '../i18n';
 import { CaseArt } from './Windows';
 import { buzz } from './buzz';
 import { Button } from './Button';
+import { useWorn } from './looks';
 import { F, U } from './theme';
 
 const KEY = 'interest';
@@ -20,6 +21,7 @@ type Interest = Record<string, { looks: number; answer?: Answer }>;
 export function Cases({ file, seen, onOpen }: { file: CaseFile; seen: number; onOpen: (id: string) => void }) {
   const [interest, setInterest] = useState<Interest>({});
   const [open, setOpen] = useState<string | null>(null);
+  const pass = !!useWorn().all;
   useEffect(() => {
     AsyncStorage.getItem(KEY).then((raw) => { if (raw) setInterest(JSON.parse(raw) ?? {}); }).catch(() => {});
   }, []);
@@ -57,11 +59,11 @@ export function Cases({ file, seen, onOpen }: { file: CaseFile; seen: number; on
               <View style={s.fill}>
                 <Text maxFontSizeMultiplier={1.3} style={s.title}>{t(c.title)}</Text>
                 <Text maxFontSizeMultiplier={1.3} style={s.teaser}>{t(c.teaser)}</Text>
-                {c.price && <Text maxFontSizeMultiplier={1.3} style={s.price}>{c.file ? t('{price}, free for now', { price: t(c.price) }) : t('Coming soon, {price}', { price: t(c.price) })}</Text>}
+                {c.price && <Text maxFontSizeMultiplier={1.3} style={s.price}>{pass ? t('Included in your pass') : c.file ? t('{price}, free for now', { price: t(c.price) }) : t('Coming soon, {price}', { price: t(c.price) })}</Text>}
               </View>
             </Pressable>
             {open === c.id && c.file && <View style={s.ask}><Button onPress={() => { buzz('tap'); onOpen(c.id); }}>{t('Open this case')}</Button></View>}
-            {open === c.id && c.price && (
+            {open === c.id && c.price && !pass && (
               <View style={s.ask}>
                 <Text maxFontSizeMultiplier={1.4} style={s.question}>
                   {answer ? t('Your answer: {text}. Nothing is being charged.', { text: t(ANSWERS[answer]) }) : c.file ? t('Free for now. If it cost {price}, would you buy it?', { price: t(c.price) }) : t('This case isn’t ready yet. If it cost {price}, would you buy it?', { price: t(c.price) })}

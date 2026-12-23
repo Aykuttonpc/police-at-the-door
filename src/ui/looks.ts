@@ -8,7 +8,8 @@ export type PhoneLook = 'plain' | 'candy' | 'starship' | 'pumpkin' | 'beach' | '
 export type SkyLook = 'clear' | 'snow' | 'planets' | 'bats' | 'sunset' | 'rain' | 'fireworks' | 'aurora' | 'cash' | 'cats';
 export type Outfit = { cop: CopLook; you: YouLook; car: CarLook; phone: PhoneLook; sky: SkyLook };
 export type Kind = keyof Outfit;
-export type Closet = Outfit & { owned: string[] };
+/** `all` is set while a pass is running: everything can be worn, but nothing becomes the player's own. */
+export type Closet = Outfit & { owned: string[]; all?: boolean };
 type Look<T> = { id: T; name: () => string };
 
 export const KINDS: Kind[] = ['cop', 'you', 'car', 'phone', 'sky'];
@@ -87,25 +88,31 @@ export const SETS: { id: string; name: () => string; outfit: Outfit }[] = [
 
 export const lookPrice = () => t('$0.99');
 export const setPrice = () => t('$2.99');
+export const passPrice = () => t('$6.99');
 /** Five looks bought one by one. */
 export const apartPrice = () => t('$4.95');
 
 const PLAIN: Outfit = { cop: 'uniform', you: 'own', car: 'patrol', phone: 'plain', sky: 'clear' };
 export const NEW_CLOSET: Closet = { ...PLAIN, owned: [] };
 const PAID = new Set<string>(KINDS.flatMap((k) => LOOKS[k].slice(1).map((l) => l.id)));
-export const has = (closet: Closet, id: string) => !PAID.has(id) || closet.owned.includes(id);
+export const bought = (closet: Closet, id: string) => !PAID.has(id) || closet.owned.includes(id);
+export const has = (closet: Closet, id: string) => !!closet.all || bought(closet, id);
 
 export const wear = (closet: Closet, kind: Kind, id: string): Closet => ({ ...closet, [kind]: id, owned: has(closet, id) ? closet.owned : [...closet.owned, id] });
 export const wearSet = (closet: Closet, outfit: Outfit) => KINDS.reduce((c, k) => wear(c, k, outfit[k]), closet);
 export const hasSet = (closet: Closet, outfit: Outfit) => KINDS.every((k) => has(closet, outfit[k]));
 export const wearsSet = (closet: Closet, outfit: Outfit) => KINDS.every((k) => closet[k] === outfit[k]);
 
+/** What is really on: once a pass is over, whatever it lent goes back to the shop. */
+export const dressed = (closet: Closet, all: boolean): Closet =>
+  all ? { ...closet, all } : KINDS.reduce<Closet>((c, k) => (bought(closet, closet[k]) ? c : { ...c, [k]: PLAIN[k] }), { ...closet, all });
+
 /** A saved closet may come from another version, so anything unknown is dropped. */
 export function openCloset(raw: string | null): Closet {
   try {
     const kept = JSON.parse(raw ?? '{}') as Record<string, unknown>;
     const closet: Closet = { ...PLAIN, owned: (Array.isArray(kept.owned) ? kept.owned : []).filter((id) => PAID.has(id)) };
-    return KINDS.reduce((c, k) => (LOOKS[k].some((l) => l.id === kept[k]) && has(closet, kept[k] as string) ? { ...c, [k]: kept[k] } : c), closet);
+    return KINDS.reduce((c, k) => (LOOKS[k].some((l) => l.id === kept[k]) ? { ...c, [k]: kept[k] } : c), closet);
   } catch {
     return NEW_CLOSET;
   }

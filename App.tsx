@@ -4,12 +4,13 @@ import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condense
 import { useFonts } from 'expo-font';
 import { getLocales } from 'expo-localization';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { CASES } from './src/cases';
 import { isOver, newPhone, newTalk } from './src/game/engine';
 import { NEW_PURSE, leftOf, openPurse, restock, spend, today, type Lifeline, type Purse } from './src/game/lifelines';
+import { NO_PASS, isOpen, monthFrom, openPass, type Pass } from './src/game/pass';
 import { pack, unpack, type Saved } from './src/game/save';
 import type { CaseFile, Talk } from './src/game/types';
 import { isLang, pickLang, setCase, setLang, type Lang } from './src/i18n';
@@ -22,7 +23,7 @@ import { Phone } from './src/screens/Phone';
 import { Wardrobe } from './src/screens/Wardrobe';
 import { PHONES } from './src/ui/Phones';
 import { SKIES } from './src/ui/Skies';
-import { NEW_CLOSET, Worn, openCloset, type Closet } from './src/ui/looks';
+import { NEW_CLOSET, Worn, dressed, openCloset, type Closet } from './src/ui/looks';
 import { Enter } from './src/ui/motion';
 import { useBack } from './src/ui/back';
 import { Crash } from './src/ui/Crash';
@@ -33,6 +34,7 @@ const LANG_KEY = 'language';
 const SOUND_KEY = 'sound';
 const CLOSET_KEY = 'closet';
 const PURSE_KEY = 'lifelines';
+const PASS_KEY = 'pass';
 const RUN_KEY = 'unfinished';
 const MUSIC = { menu: 'menu', intro: 'menu', phone: 'phone', talk: 'interrogation', end: null, duel: 'phone', wardrobe: 'menu' } as const;
 const PLAYABLE = CASES.filter((c) => c.file);
@@ -57,9 +59,12 @@ function Game() {
   const run = useRef<Saved | null>(null);
   const [half, setHalf] = useState<Saved | null>(null);
   const [lang, choose] = useState<Lang>(() => pickLang(getLocales()[0]?.languageCode));
-  const [closet, setCloset] = useState<Closet>(NEW_CLOSET);
+  const [hung, setCloset] = useState<Closet>(NEW_CLOSET);
+  const [pass, setPass] = useState<Pass>(NO_PASS);
   const [purse, setPurse] = useState<Purse>(NEW_PURSE);
   const [sound, setSoundOn] = useState(true);
+  const covered = isOpen(pass, Date.now());
+  const closet = useMemo(() => dressed(hung, covered), [hung, covered]);
   const entry = PLAYABLE.find((c) => c.id === caseId) ?? PLAYABLE[0];
   const file = entry.file as CaseFile;
   const found = seen[entry.id] ?? [];
@@ -86,6 +91,7 @@ function Game() {
     AsyncStorage.getItem(LANG_KEY).then((l) => { if (isLang(l)) choose(l); }).catch(() => {});
     AsyncStorage.getItem(CLOSET_KEY).then((raw) => setCloset(openCloset(raw))).catch(() => {});
     AsyncStorage.getItem(PURSE_KEY).then((raw) => setPurse(openPurse(raw))).catch(() => {});
+    AsyncStorage.getItem(PASS_KEY).then((raw) => setPass(openPass(raw))).catch(() => {});
     AsyncStorage.getItem(SOUND_KEY).then((v) => { if (v === 'off') { setSoundOn(false); setSound(false); } }).catch(() => {});
     // Sound waits until the first screen is up, so it can't hold the launch.
     const timer = setTimeout(startSound, 1200);
@@ -102,9 +108,10 @@ function Game() {
     AsyncStorage.setItem(RUN_KEY, pack(file, run.current)).catch(() => {});
   };
   const fill = (p: Purse) => { setPurse(p); AsyncStorage.setItem(PURSE_KEY, JSON.stringify(p)).catch(() => {}); };
+  const getPass = () => { const end = monthFrom(Date.now()); setPass(end); AsyncStorage.setItem(PASS_KEY, String(end)).catch(() => {}); };
   const lifelines = {
-    left: leftOf(purse, today()),
-    onLine: (line: Lifeline) => { keep({ line }); fill(spend(purse, today())); },
+    left: covered ? Infinity : leftOf(purse, today()),
+    onLine: (line: Lifeline) => { keep({ line }); if (!covered) fill(spend(purse, today())); },
     onMore: () => fill(restock(purse)),
   };
   const start = (withTimer: boolean) => {
@@ -151,7 +158,7 @@ function Game() {
           {...lifelines} line={run.current!.line} from={run.current!} onProgress={keep} onDone={() => { keep({ index: 0 }); setScreen('talk'); }} />}
         {screen === 'talk' && <Interrogation file={file} phone={phone} novice={novice} from={{ index: run.current!.index ?? 0, talk: run.current!.talk }} {...lifelines} line={run.current!.line} onProgress={keep} onLeave={goHome} onEnd={(r) => finish(r)} />}
         {screen === 'end' && <Ending file={file} talk={talk} found={found} onAgain={() => start(timed)} onHome={goHome} onCase={openCase} />}
-        {screen === 'wardrobe' && <Wardrobe closet={closet} caseId={entry.id} left={lifelines.left} onMore={lifelines.onMore} onChange={dress} onBack={() => setScreen('menu')} />}
+        {screen === 'wardrobe' && <Wardrobe closet={closet} caseId={entry.id} left={lifelines.left} onMore={lifelines.onMore} pass={covered ? pass : null} onPass={getPass} onChange={dress} onBack={() => setScreen('menu')} />}
         {screen === 'duel' && <Duel onHome={goHome} />}
         </Enter>
       </SafeAreaView>

@@ -9,9 +9,12 @@ import { lookPrice } from './looks';
 import { Enter, Press as Pressable } from './motion';
 import { F, U } from './theme';
 
+/** A pass has no end of lifelines, and a card has room for one sign. */
+const count = (left: number) => (Number.isFinite(left) ? left : '∞');
+
 export function LifelineButton({ left, onPress }: { left: number; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('Lifelines left: {n}', { n: left })} onPress={onPress} style={({ pressed }) => [s.touch, pressed && s.dim]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Lifelines left: {n}', { n: count(left) })} onPress={onPress} style={({ pressed }) => [s.touch, pressed && s.dim]}>
       <Cards left={left} />
     </Pressable>
   );
@@ -21,7 +24,7 @@ function Cards({ left }: { left: number }) {
   return (
     <>
       <View style={s.back} />
-      <View style={s.card}><Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={s.count}>{left}</Text></View>
+      <View style={s.card}><Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={s.count}>{count(left)}</Text></View>
     </>
   );
 }
@@ -29,7 +32,7 @@ function Cards({ left }: { left: number }) {
 /** The way to the lifelines in the shop. It carries the same cards as in the game, so one teaches the other. */
 export function LifelineTab({ left, on, onPress }: { left: number; on: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${t('Lifelines')}. ${t('Lifelines left: {n}', { n: left })}`} onPress={onPress} style={[s.tab, on && s.tabOn]}>
+    <Pressable accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${t('Lifelines')}. ${t('Lifelines left: {n}', { n: count(left) })}`} onPress={onPress} style={[s.tab, on && s.tabOn]}>
       <View style={s.cards}><Cards left={left} /></View>
       <Text maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={[s.tabText, on && s.tabTextOn]}>{t('Lifelines')}</Text>
     </Pressable>
@@ -41,8 +44,8 @@ export function LifelineShelf({ left, onMore }: { left: number; onMore: () => vo
   return (
     <>
       <ScrollView style={s.shelf} contentContainerStyle={s.shelfIn} showsVerticalScrollIndicator={false}>
-        <Text maxFontSizeMultiplier={1.2} accessibilityLiveRegion="polite" style={s.left}>{t('Lifelines left: {n}', { n: left })}</Text>
-        <Text maxFontSizeMultiplier={1.2} style={s.daily}>{t('Two free ones every day. They come back at midnight.')}</Text>
+        <Text maxFontSizeMultiplier={1.2} accessibilityLiveRegion="polite" style={s.left}>{t('Lifelines left: {n}', { n: count(left) })}</Text>
+        <Text maxFontSizeMultiplier={1.2} style={s.daily}>{Number.isFinite(left) ? t('Two free ones every day. They come back at midnight.') : t('Included in your pass')}</Text>
         {(Object.keys(TEXT) as LifelineKind[]).map((kind, i) => {
           const [name, note] = TEXT[kind]();
           return (
@@ -54,7 +57,7 @@ export function LifelineShelf({ left, onMore }: { left: number; onMore: () => vo
         })}
         <Text maxFontSizeMultiplier={1.2} style={s.daily}>{t('Pick carefully. You only get one per game.')}</Text>
       </ScrollView>
-      <Button onPress={onMore}>{t('Get 5 for {price}', { price: lookPrice() })}</Button>
+      {Number.isFinite(left) && <Button onPress={onMore}>{t('Get 5 for {price}', { price: lookPrice() })}</Button>}
     </>
   );
 }
