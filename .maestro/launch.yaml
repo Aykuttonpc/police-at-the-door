@@ -1,4 +1,4 @@
-appId: com.poliskapida.app
+appId: com.oopsgames.policeatthedoor
 ---
 - launchApp
 - extendedWaitUntil: { visible: "Whose phone are you wiping.*", timeout: 60000 }

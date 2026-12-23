@@ -12,7 +12,7 @@ build:
           APP=$(find ios/build -maxdepth 6 -name '*.app' -path '*iphonesimulator*' | head -1)
           echo "APP=$APP"
           xcrun simctl install booted "$APP"
-          (xcrun simctl launch --console-pty booted com.poliskapida.app > proof/console.txt 2>&1 &)
+          (xcrun simctl launch --console-pty booted com.oopsgames.policeatthedoor > proof/console.txt 2>&1 &)
           for s in 5 15 30; do sleep 10; xcrun simctl io booted screenshot proof/$s.png || true; done
           export PATH="$PATH:$HOME/.maestro/bin"
           maestro test .maestro/launch.yaml > proof/maestro.txt 2>&1 || echo 'TAP TEST FAILED'; tail -60 proof/maestro.txt

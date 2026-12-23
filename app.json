@@ -9,7 +9,7 @@
     "userInterfaceStyle": "light",
     "backgroundColor": "#0E1454",
     "ios": {
-      "bundleIdentifier": "com.poliskapida.app",
+      "bundleIdentifier": "com.oopsgames.policeatthedoor",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
@@ -44,7 +44,7 @@
       }
     },
     "android": {
-      "package": "com.poliskapida.app",
+      "package": "com.oopsgames.policeatthedoor",
       "adaptiveIcon": {
         "backgroundImage": "./assets/icon-back.png",
         "foregroundImage": "./assets/icon-front.png",

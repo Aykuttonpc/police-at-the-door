@@ -1,4 +1,4 @@
-appId: com.poliskapida.app
+appId: com.oopsgames.policeatthedoor
 ---
 # The tool sometimes drops the launch before it reaches the device. Only the launch is tried again, never a check.
 - retry:
