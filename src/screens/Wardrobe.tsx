@@ -52,7 +52,7 @@ export function Wardrobe({ closet, caseId, onChange, onBack }: Props) {
   return (
     <View style={s.page}>
       <Pressable accessibilityRole="button" onPress={onBack} style={s.back}><Text maxFontSizeMultiplier={1.3} style={s.backText}>{t('Main menu')}</Text></Pressable>
-      <Text maxFontSizeMultiplier={1.1} accessibilityRole="header" style={s.title}>{t('Wardrobe')}</Text>
+      <Text maxFontSizeMultiplier={1.1} accessibilityRole="header" style={s.title}>{t('Shop')}</Text>
       <View style={s.tabs}>
         {TABS.map((w) => (
           <Pressable key={w} accessibilityRole="tab" accessibilityState={{ selected: w === tab }} onPress={() => turn(w)} style={[s.tab, width < 360 && s.slim, w === tab && s.tabOn]}>
@@ -78,7 +78,7 @@ export function Wardrobe({ closet, caseId, onChange, onBack }: Props) {
         })}
       </View>
       {wears(look.id)
-        ? <Button kind="plain" onPress={onBack}>{t('Wearing it. Back to the menu')}</Button>
+        ? <Button kind="plain" onPress={onBack}>{t('All set. Back to the menu')}</Button>
         : <Button onPress={put}>{mine ? t('Use it') : t('Get it for {price}', { price })}</Button>}
       <Text maxFontSizeMultiplier={1.2} style={s.free}>{t('Everything is free while we test. Nothing is charged.')}</Text>
     </View>

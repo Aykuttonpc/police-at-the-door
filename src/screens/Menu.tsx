@@ -34,7 +34,7 @@ export function Menu({ half, onResume, seen, onCase, onDuel, onWardrobe, lang, o
           <Text maxFontSizeMultiplier={1.3} style={s.itemText}>{sound ? t('Sound on') : t('Sound off')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={onWardrobe} style={({ pressed }) => [s.item, narrow && s.slim, pressed && s.dim]}>
-          <View style={s.pill}><Text maxFontSizeMultiplier={1.2} style={s.pillText}>{t('Wardrobe')}</Text></View>
+          <View style={s.pill}><Text maxFontSizeMultiplier={1.2} style={s.pillText}>{t('Shop')}</Text></View>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={t('Language') + ': ' + spoken} onPress={() => setAsking(true)} style={[s.item, s.langs, narrow && s.slim]}>
           <Text maxFontSizeMultiplier={1.3} style={[s.itemText, s.on]}>{spoken} ▾</Text>
