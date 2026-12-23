@@ -10,7 +10,8 @@ p.press('The Elevator Fund.*')
 p.wait('Unlock the phone')
 time.sleep(6)
 p.record()
-time.sleep(1)
+p.start()
+time.sleep(0.5)
 
 
 def do(text, rest=0.4):
