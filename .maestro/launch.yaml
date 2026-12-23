@@ -27,6 +27,11 @@ appId: com.poliskapida.app
 - extendedWaitUntil: { visible: "Share", timeout: 30000 }
 - waitForAnimationToEnd: { timeout: 5000 }
 - takeScreenshot: proof/4-ending
+# The button may sit under the bottom bar, where a tap lands on the bar instead.
+- scrollUntilVisible:
+    element: "Share"
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: "Share"
 - waitForAnimationToEnd: { timeout: 8000 }
 - takeScreenshot: proof/5-share
