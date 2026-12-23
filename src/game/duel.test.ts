@@ -85,3 +85,7 @@ test('the second round uses another story', () => {
   const ids = CASES.map((c) => c.id);
   for (const id of ids) assert.notEqual(otherCase(ids, id), id);
 });
+
+test('with one open story both rounds use it', () => {
+  assert.equal(otherCase(['elevator'], 'elevator'), 'elevator');
+});

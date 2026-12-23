@@ -12,6 +12,8 @@ import { CaseArt } from '../ui/Windows';
 import { buzz } from '../ui/buzz';
 import { Button } from '../ui/Button';
 import { LeaveAsk, LeaveButton } from '../ui/Leave';
+import { tagOf, useShop } from '../ui/shop';
+import { caseSku } from '../ui/store';
 import { F, U } from '../ui/theme';
 import { DuelPhone } from './DuelPhone';
 
@@ -23,7 +25,8 @@ const SETTLE_MS = 350;
 type Phase = 'setup' | 'toSuspect' | 'wipe' | 'toDetective' | 'search' | 'table' | 'report' | 'result';
 const player = (n: number) => (n === 0 ? t('Player 1') : t('Player 2'));
 
-export function Duel({ onHome }: { onHome: () => void }) {
+/** A locked story isn't dealt here either: tapping it opens the page where it can be bought. */
+export function Duel({ locked, onCase, onHome }: { locked: string[]; onCase: (id: string) => void; onHome: () => void }) {
   const [phase, setPhase] = useState<Phase>('setup');
   const [ids, setIds] = useState<string[]>([]);
   const [turn, setTurn] = useState(0);
@@ -53,7 +56,8 @@ export function Duel({ onHome }: { onHome: () => void }) {
   const begin = (id: string) => {
     if (!settled()) return;
     buzz('tap');
-    setIds([id, otherCase(PLAYABLE.map((c) => c.id), id)]);
+    if (locked.includes(id)) return onCase(id);
+    setIds([id, otherCase(PLAYABLE.map((c) => c.id).filter((x) => !locked.includes(x)), id)]);
     setRounds([[], []]);
     deal(0, id);
   };
@@ -65,7 +69,7 @@ export function Duel({ onHome }: { onHome: () => void }) {
   return (
     <View style={s.fill}>
       <Enter key={`${phase}${turn}`} from="right" style={s.fill}>
-      {phase === 'setup' && <Setup onPick={begin} onBack={onHome} />}
+      {phase === 'setup' && <Setup locked={locked} onPick={begin} onBack={onHome} />}
       {phase === 'toSuspect' && (
         <Handover key={`h${turn}`} title={t('{name} takes the phone', { name: player(suspect) })} onLeave={leave} onReady={() => tap('wipe')} button={t('Unlock the phone')}
           lines={[t('You’re the suspect. The other player has to look away.'), ...file.intro.map((x) => t(x)), t('You can delete {n} things. Then your phone gets searched and you get questioned.', { n: DUEL.wipes })]} />
@@ -92,7 +96,8 @@ export function Duel({ onHome }: { onHome: () => void }) {
   );
 }
 
-function Setup({ onPick, onBack }: { onPick: (id: string) => void; onBack: () => void }) {
+function Setup({ locked, onPick, onBack }: { locked: string[]; onPick: (id: string) => void; onBack: () => void }) {
+  const { tags } = useShop();
   const short = useWindowDimensions().height < 760;
   return (
     <ScrollView contentContainerStyle={[s.page, short && s.tight]}>
@@ -105,9 +110,10 @@ function Setup({ onPick, onBack }: { onPick: (id: string) => void; onBack: () =>
         <Pressable key={c.id} accessibilityRole="button" onPress={() => onPick(c.id)} style={({ pressed }) => [s.case, short && s.low, pressed && s.dim]}>
           <CaseArt id={c.id} size={short ? 42 : 64} />
           <Text maxFontSizeMultiplier={1.3} style={s.caseName}>{t(c.title)}</Text>
+          {locked.includes(c.id) && <Text maxFontSizeMultiplier={1.2} style={s.price}>{tagOf(tags, caseSku(c.id), t(c.price!))}</Text>}
         </Pressable>
       ))}
-      <Text maxFontSizeMultiplier={1.4} style={s.small}>{t('Round two uses a different story.')}</Text>
+      {PLAYABLE.length - locked.length > 1 && <Text maxFontSizeMultiplier={1.4} style={s.small}>{t('Round two uses a different story.')}</Text>}
     </ScrollView>
   );
 }
@@ -304,6 +310,7 @@ const s = StyleSheet.create({
   gap: { marginTop: 10 },
   case: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 10, backgroundColor: U.paper, borderRadius: 8 },
   caseName: { flex: 1, fontFamily: F.head, fontSize: 22, color: U.ink },
+  price: { fontSize: 15, fontWeight: '700', color: U.siren },
   resultName: { fontFamily: F.head, fontSize: 22, color: U.ink },
   paper: { backgroundColor: U.paper, borderRadius: 8, padding: 16, gap: 8 },
   reply: { backgroundColor: U.mine },

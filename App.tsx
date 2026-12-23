@@ -258,7 +258,7 @@ function Game() {
         {screen === 'talk' && <Interrogation file={file} phone={phone} novice={novice} from={{ index: run.current!.index ?? 0, talk: run.current!.talk }} {...lifelines} line={run.current!.line} onProgress={keep} onLeave={goHome} onEnd={(r) => finish(r)} />}
         {screen === 'end' && <Ending file={file} talk={talk} found={found} onAgain={() => start(timed)} onHome={goHome} locked={locked} onCase={openCase} />}
         {screen === 'wardrobe' && <Wardrobe closet={closet} caseId={entry.id} left={lifelines.left} pass={covered ? pass : null} onChange={dress} onBack={() => setScreen('menu')} />}
-        {screen === 'duel' && <Duel onHome={goHome} />}
+        {screen === 'duel' && <Duel locked={locked} onCase={openCase} onHome={goHome} />}
         </Enter>
       </SafeAreaView>
       </ShopContext.Provider>
