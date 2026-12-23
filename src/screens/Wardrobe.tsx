@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../ui/Text';
@@ -8,18 +8,21 @@ import { buzz } from '../ui/buzz';
 import { LifelineShelf, LifelineTab } from '../ui/Lifelines';
 import { LookCard, SetCard } from '../ui/LookCard';
 import { PassShelf, PassTab } from '../ui/Pass';
+import { sumOf, tagOf, useShop } from '../ui/shop';
+import { LIFELINES, lookSku, MONTH, setSku } from '../ui/store';
+import { refresh } from '../ui/till';
 import { apartPrice, bought, has, hasSet, KINDS, LOOKS, lookPrice, setPrice, SETS, wear, wearSet, wearsSet, type Closet, type Kind } from '../ui/looks';
 import { Enter, Press as Pressable } from '../ui/motion';
 import { F, U } from '../ui/theme';
 
-type Props = { closet: Closet; caseId: string; left: number; onMore: () => void; pass: number | null; onPass: () => void; onChange: (c: Closet) => void; onBack: () => void };
+type Props = { closet: Closet; caseId: string; left: number; pass: number | null; onChange: (c: Closet) => void; onBack: () => void };
 type Tab = 'sets' | Kind;
 const TABS: Tab[] = ['sets', ...KINDS];
 const label = (tab: Tab) => ({ sets: t('Sets'), cop: t('Officer'), you: t('You'), car: t('Car'), phone: t('Phone'), sky: t('Night') })[tab];
 const COLUMNS = 5;
 
 /** Looks only change what is drawn, never the odds at the door. */
-export function Wardrobe({ closet, caseId, left, onMore, pass, onPass, onChange, onBack }: Props) {
+export function Wardrobe({ closet, caseId, left, pass, onChange, onBack }: Props) {
   const { width, height } = useWindowDimensions();
   const inset = useSafeAreaInsets();
   // Measured, not worked out: notches and large text take a different amount on every phone.
@@ -33,7 +36,10 @@ export function Wardrobe({ closet, caseId, left, onMore, pass, onPass, onChange,
   const outfitOf = (id: string) => SETS.find((x) => x.id === id)!.outfit;
   const owns = (id: string) => (tab === 'sets' ? hasSet(closet, outfitOf(id)) : has(closet, id));
   const wears = (id: string) => (tab === 'sets' ? wearsSet(closet, outfitOf(id)) : closet[tab] === id);
-  const price = tab === 'sets' ? setPrice() : lookPrice();
+  const { busy, tags, buy, restore } = useShop();
+  useEffect(() => { refresh().catch(() => {}); }, []);
+  const priceOf = (id: string) => (tab === 'sets' ? tagOf(tags, setSku(id), setPrice()) : tagOf(tags, lookSku(id), lookPrice()));
+  const price = priceOf(look.id);
   const mine = owns(look.id);
   const lent = mine && !(set ? KINDS.every((k) => bought(closet, set.outfit[k])) : bought(closet, look.id));
   const inner = Math.min(width, 520) - 40;
@@ -48,12 +54,13 @@ export function Wardrobe({ closet, caseId, left, onMore, pass, onPass, onChange,
     setTried(to === 'sets' ? (SETS.find((x) => wearsSet(closet, x.outfit)) ?? SETS[0]).id : closet[to]);
   };
   const put = () => {
+    if (!mine) return buy(tab === 'sets' ? setSku(look.id) : lookSku(look.id));
     buzz('good');
     onChange(tab === 'sets' ? wearSet(closet, outfitOf(look.id)) : wear(closet, tab, look.id));
   };
   const note = lent ? t('Included in your pass') : mine
     ? tab !== 'sets' && look.id === LOOKS[tab][0].id ? t('Comes with the game') : t('Yours')
-    : set ? t('Five looks. One by one they cost {price}.', { price: apartPrice() }) : t('Changes how it looks, never how it plays.');
+    : set ? t('Five looks. One by one they cost {price}.', { price: sumOf(tags, KINDS.map((k) => lookSku(set.outfit[k])), apartPrice()) }) : t('Changes how it looks, never how it plays.');
   return (
     <View style={s.page}>
       <View style={s.top}>
@@ -71,8 +78,8 @@ export function Wardrobe({ closet, caseId, left, onMore, pass, onPass, onChange,
           </Pressable>
         ))}
       </View>
-      {aside === 'pass' ? <PassShelf end={pass} caseId={caseId} short={height - inset.top - inset.bottom < 700} onGet={() => { buzz('good'); onPass(); }} onBack={onBack} />
-        : aside === 'jokers' ? <LifelineShelf left={left} onMore={() => { buzz('good'); onMore(); }} /> : <>
+      {aside === 'pass' ? <PassShelf end={pass} caseId={caseId} short={height - inset.top - inset.bottom < 700} onGet={() => buy(MONTH)} onBack={onBack} />
+        : aside === 'jokers' ? <LifelineShelf left={left} onMore={() => buy(LIFELINES)} /> : <>
       <View style={s.stage} onLayout={(e) => setRoom(e.nativeEvent.layout.height)}>
         {big > 0 && <Enter key={tab + look.id} from="pop" style={s.frame}>{picture(look.id, big)}</Enter>}
       </View>
@@ -83,18 +90,18 @@ export function Wardrobe({ closet, caseId, left, onMore, pass, onPass, onChange,
           const owned = owns(l.id);
           const on = wears(l.id);
           return (
-            <Pressable key={l.id} accessibilityRole="button" accessibilityLabel={owned ? l.name() : `${l.name()}, ${price}`} accessibilityState={{ selected: l.id === look.id }} onPress={() => { buzz('tap'); setTried(l.id); }} style={s.peg}>
+            <Pressable key={l.id} accessibilityRole="button" accessibilityLabel={owned ? l.name() : `${l.name()}, ${priceOf(l.id)}`} accessibilityState={{ selected: l.id === look.id }} onPress={() => { buzz('tap'); setTried(l.id); }} style={s.peg}>
               <View style={[s.thumb, l.id === look.id && s.thumbOn]}>{picture(l.id, small)}</View>
-              <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={[s.price, on && s.on]}>{on ? '✓' : owned ? ' ' : price}</Text>
+              <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={[s.price, on && s.on]}>{on ? '✓' : owned ? ' ' : priceOf(l.id)}</Text>
             </Pressable>
           );
         })}
       </View>
       {wears(look.id)
         ? <Button kind="plain" onPress={onBack}>{t('All set. Back to the menu')}</Button>
-        : <Button onPress={put}>{mine ? t('Use it') : t('Get it for {price}', { price })}</Button>}
+        : <Button onPress={put} disabled={!mine && !!busy}>{mine ? t('Use it') : t('Get it for {price}', { price })}</Button>}
       </>}
-      <Text maxFontSizeMultiplier={1.2} style={s.free}>{t('Everything is free while we test. Nothing is charged.')}</Text>
+      <Pressable accessibilityRole="button" disabled={!!busy} onPress={restore} style={s.restore}><Text maxFontSizeMultiplier={1.2} style={s.restoreText}>{t('Restore purchases')}</Text></Pressable>
     </View>
   );
 }
@@ -122,5 +129,6 @@ const s = StyleSheet.create({
   thumbOn: { borderColor: U.lamp },
   price: { fontFamily: F.head, fontSize: 16, lineHeight: 20, color: U.soft },
   on: { color: U.lamp },
-  free: { fontSize: 12.5, lineHeight: 16, color: U.haze, textAlign: 'center', marginTop: 5 },
+  restore: { minHeight: 40, justifyContent: 'center', alignSelf: 'center', paddingHorizontal: 16 },
+  restoreText: { fontSize: 14, color: U.haze, textDecorationLine: 'underline' },
 });

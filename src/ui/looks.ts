@@ -98,7 +98,9 @@ const PAID = new Set<string>(KINDS.flatMap((k) => LOOKS[k].slice(1).map((l) => l
 export const bought = (closet: Closet, id: string) => !PAID.has(id) || closet.owned.includes(id);
 export const has = (closet: Closet, id: string) => !!closet.all || bought(closet, id);
 
-export const wear = (closet: Closet, kind: Kind, id: string): Closet => ({ ...closet, [kind]: id, owned: has(closet, id) ? closet.owned : [...closet.owned, id] });
+export const own = (closet: Closet, ids: string[]): Closet => ({ ...closet, owned: [...new Set([...closet.owned, ...ids])] });
+/** Putting on what isn't owned changes nothing: only the till gives things away. */
+export const wear = (closet: Closet, kind: Kind, id: string): Closet => (has(closet, id) ? { ...closet, [kind]: id } : closet);
 export const wearSet = (closet: Closet, outfit: Outfit) => KINDS.reduce((c, k) => wear(c, k, outfit[k]), closet);
 export const hasSet = (closet: Closet, outfit: Outfit) => KINDS.every((k) => has(closet, outfit[k]));
 export const wearsSet = (closet: Closet, outfit: Outfit) => KINDS.every((k) => closet[k] === outfit[k]);

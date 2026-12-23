@@ -11,8 +11,10 @@ export function monthFrom(now: number): Pass {
   return end.getTime();
 }
 
+// The store dates a payment by its own clock, which can be a little ahead of the phone's.
+const SLACK = 86_400_000;
 /** A pass that ends later than a month from now means the phone's clock was turned back. */
-export const isOpen = (pass: Pass, now: number) => pass > now && pass <= monthFrom(now);
+export const isOpen = (pass: Pass, now: number) => pass > now && pass <= monthFrom(now) + SLACK;
 
 export function openPass(raw: string | null): Pass {
   const end = Number(raw);

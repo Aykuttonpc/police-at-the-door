@@ -8,15 +8,19 @@ import { LANGS, t, type Lang } from '../i18n';
 import { Languages } from '../ui/Languages';
 import { moreEndings, Pieces } from '../ui/More';
 import { Facade, SirenWash, Skyline, Street, useSiren } from '../ui/Street';
+import { CARD } from '../ui/daily';
+import { tagOf, useShop } from '../ui/shop';
+import { caseSku } from '../ui/store';
 import { useWorn } from '../ui/looks';
 import { NightSky } from '../ui/Skies';
 import { CaseWindow } from '../ui/Windows';
 import { F, U } from '../ui/theme';
 
-type Props = { half: Saved | null; onResume: () => void; seen: Record<string, string[]>; onCase: (id: string) => void; onDuel: () => void; onWardrobe: () => void; lang: Lang; onLang: (l: Lang) => void; sound: boolean; onSound: (on: boolean) => void };
+type Props = { stamps: number; played: boolean; onDaily: () => void; locked: string[]; half: Saved | null; onResume: () => void; seen: Record<string, string[]>; onCase: (id: string) => void; onDuel: () => void; onWardrobe: () => void; lang: Lang; onLang: (l: Lang) => void; sound: boolean; onSound: (on: boolean) => void };
 
-export function Menu({ half, onResume, seen, onCase, onDuel, onWardrobe, lang, onLang, sound, onSound }: Props) {
+export function Menu({ stamps, played, onDaily, locked, half, onResume, seen, onCase, onDuel, onWardrobe, lang, onLang, sound, onSound }: Props) {
   const still = useStill();
+  const { tags } = useShop();
   const siren = useSiren(still);
   const { width, height } = useWindowDimensions();
   const narrow = width < 360;
@@ -57,7 +61,7 @@ export function Menu({ half, onResume, seen, onCase, onDuel, onWardrobe, lang, o
             if (!c.file) return null;
             const all = Object.keys(c.file.endings).length;
             const n = seen[c.id]?.length ?? 0;
-            const note = n === 0 ? t('{n} different endings', { n: all }) : n < all ? moreEndings(all - n) : t('All found');
+            const note = locked.includes(c.id) ? tagOf(tags, caseSku(c.id), t(c.price!)) : n === 0 ? t('{n} different endings', { n: all }) : n < all ? moreEndings(all - n) : t('All found');
             return (
               <Enter key={c.id} from="pop" delay={80 + i * 90} style={s.flat}><Pressable accessibilityRole="button" accessibilityLabel={[t(c.title), t(c.teaser), note].join('. ')} onPress={() => onCase(c.id)} style={({ pressed }) => [s.open, pressed && s.dim]}>
                 <View style={s.window}><View style={StyleSheet.absoluteFill}><CaseWindow id={c.id} order={i} still={still} /></View></View>
@@ -73,6 +77,15 @@ export function Menu({ half, onResume, seen, onCase, onDuel, onWardrobe, lang, o
         </View>
       </View>
       <Street {...siren} still={still} />
+      <Enter delay={300} style={s.strip}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${t('Spot the lie')}. ${played ? t('New lies tomorrow') : t('Five new lies today')}`} onPress={onDaily} style={({ pressed }) => [s.daily, pressed && s.dim]}>
+          <View style={s.fill}>
+            <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={[s.actionText, s.half, s.dark]}>{t('Spot the lie')}</Text>
+            <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={[s.actionSub, s.halfSub, s.dark]}>{played ? t('New lies tomorrow') : t('Five new lies today')}</Text>
+          </View>
+          <View style={s.dots}>{Array.from({ length: CARD }, (_, i) => <View key={i} style={[s.dot, i < stamps % CARD && s.dotOn]} />)}</View>
+        </Pressable>
+      </Enter>
       <Enter delay={350} style={s.foot}>
         {paused && (
           <Pressable accessibilityRole="button" accessibilityLabel={`${t('Pick up where you left off')}. ${t(paused.title)}. ${half.index === null ? t('You were busy deleting things.') : t('You were at the door, explaining yourself.')}`} onPress={onResume} style={({ pressed }) => [s.action, s.resume, pressed && s.dim]}>
@@ -123,6 +136,11 @@ const s = StyleSheet.create({
   done: { backgroundColor: U.paper },
   small: { fontSize: 17, lineHeight: 21 },
   tiny: { fontSize: 14.5, lineHeight: 21 },
+  strip: { paddingHorizontal: 20, paddingTop: 8 },
+  daily: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8, backgroundColor: '#5fe3c4' },
+  dots: { flexDirection: 'row', gap: 4 },
+  dot: { width: 13, height: 13, borderRadius: 7, borderWidth: 2, borderColor: U.ink },
+  dotOn: { backgroundColor: U.ink },
   foot: { flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 8 },
   action: { flex: 1, minHeight: 60, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, justifyContent: 'center' },
   resume: { backgroundColor: U.lamp },

@@ -6,6 +6,8 @@ import { LACE_SECONDS, type LifelineKind } from '../game/lifelines';
 import { t } from '../i18n';
 import { Button } from './Button';
 import { lookPrice } from './looks';
+import { tagOf, useShop } from './shop';
+import { LIFELINES } from './store';
 import { Enter, Press as Pressable } from './motion';
 import { F, U } from './theme';
 
@@ -41,6 +43,7 @@ export function LifelineTab({ left, on, onPress }: { left: number; on: boolean; 
 
 /** What each lifeline does and how many are left. They are used in the game, never here. */
 export function LifelineShelf({ left, onMore }: { left: number; onMore: () => void }) {
+  const { busy, tags } = useShop();
   return (
     <>
       <ScrollView style={s.shelf} contentContainerStyle={s.shelfIn} showsVerticalScrollIndicator={false}>
@@ -57,7 +60,7 @@ export function LifelineShelf({ left, onMore }: { left: number; onMore: () => vo
         })}
         <Text maxFontSizeMultiplier={1.2} style={s.daily}>{t('Pick carefully. You only get one per game.')}</Text>
       </ScrollView>
-      {Number.isFinite(left) && <Button onPress={onMore}>{t('Get 5 for {price}', { price: lookPrice() })}</Button>}
+      {Number.isFinite(left) && <Button onPress={onMore} disabled={!!busy}>{t('Get 5 for {price}', { price: tagOf(tags, LIFELINES, lookPrice()) })}</Button>}
     </>
   );
 }
@@ -73,6 +76,7 @@ type Props = { choices: { kind: LifelineKind; ready: boolean }[]; left: number; 
 /** Never says which answer or clue is the right one, and a game takes only one, so money can't buy a way out. */
 export function LifelineSheet({ choices, left, onUse, onMore, onClose }: Props) {
   useBack(onClose);
+  const { busy, tags } = useShop();
   useEffect(() => { AccessibilityInfo.announceForAccessibility(t('Lifelines')); }, []);
   return (
     <View style={s.veil} accessibilityViewIsModal onAccessibilityEscape={onClose}>
@@ -88,10 +92,7 @@ export function LifelineSheet({ choices, left, onUse, onMore, onClose }: Props) 
             </Pressable>
           );
         }) : (
-          <>
-            <Button onPress={onMore}>{t('Get 5 for {price}', { price: lookPrice() })}</Button>
-            <Text maxFontSizeMultiplier={1.2} style={s.free}>{t('Everything is free while we test. Nothing is charged.')}</Text>
-          </>
+          <Button onPress={onMore} disabled={!!busy}>{t('Get 5 for {price}', { price: tagOf(tags, LIFELINES, lookPrice()) })}</Button>
         )}
         <Pressable accessibilityRole="button" onPress={onClose} style={s.close}><Text maxFontSizeMultiplier={1.3} style={s.closeText}>{t('Keep playing')}</Text></Pressable>
       </Enter>
@@ -125,7 +126,6 @@ const s = StyleSheet.create({
   off: { backgroundColor: U.haze, opacity: 0.55 },
   name: { fontFamily: F.head, fontSize: 23, lineHeight: 27, color: U.ink },
   note: { fontSize: 15, lineHeight: 20, color: U.ink },
-  free: { fontSize: 13, lineHeight: 18, color: U.inkSoft, textAlign: 'center' },
   close: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   closeText: { fontSize: 16, color: U.wall, fontWeight: '600' },
 });

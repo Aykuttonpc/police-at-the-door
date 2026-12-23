@@ -9,14 +9,17 @@ type Props = {
   onPress: () => void;
   kind?: 'main' | 'plain' | 'danger';
   style?: StyleProp<ViewStyle>;
+  disabled?: boolean;
 };
 
-export function Button({ children, onPress, kind = 'main', style }: Props) {
+export function Button({ children, onPress, kind = 'main', style, disabled }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [s.base, s[kind], pressed && s.pressed, style]}
+      disabled={disabled}
+      accessibilityState={{ disabled: !!disabled }}
+      style={({ pressed }) => [s.base, s[kind], (pressed || disabled) && s.pressed, style]}
     >
       <Text maxFontSizeMultiplier={1.3} style={[s.text, kind === 'main' ? s.dark : kind === 'danger' ? s.light : s.plainText]}>
         {children}

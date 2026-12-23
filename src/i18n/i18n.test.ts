@@ -36,7 +36,6 @@ function shared() {
   const out = new Set<string>();
   const add = (...s: string[]) => s.forEach((x) => out.add(x));
   CASES.forEach((x) => { add(x.title, x.teaser); if (x.price) add(x.price); });
-  for (const m of read('ui/Cases.tsx').match(/const ANSWERS[^\n]+/)![0].matchAll(/'([^']+)'/g)) add(m[1]);
   for (const m of read('screens/Phone.tsx').match(/const NAMES[^\n]+/)![0].matchAll(/'([^']+)'/g)) add(m[1]);
   for (const dir of ['screens/', 'three/', 'ui/'])
     for (const f of readdirSync(new URL(dir, root)))

@@ -12,9 +12,9 @@ import { More } from '../ui/More';
 import { ShareBox } from '../ui/ShareBox';
 import { F, U } from '../ui/theme';
 
-type Props = { file: CaseFile; talk: Talk; found: string[]; onCase: (id: string) => void; onAgain: () => void; onHome: () => void };
+type Props = { file: CaseFile; talk: Talk; found: string[]; locked: string[]; onCase: (id: string) => void; onAgain: () => void; onHome: () => void };
 
-export function Ending({ file, talk, found, onAgain, onHome, onCase }: Props) {
+export function Ending({ file, talk, found, onAgain, onHome, locked, onCase }: Props) {
   const ending = file.endingOf(talk);
   const { width } = useWindowDimensions();
   const caught = [...new Set(talk.caughtBy)];
@@ -30,7 +30,7 @@ export function Ending({ file, talk, found, onAgain, onHome, onCase }: Props) {
       {caught.length > 0 && <Proofs file={file} title={t('What gave you away')} ids={caught} />}
       {helped.length > 0 && <Proofs file={file} title={t('What helped you')} ids={helped} />}
       <Album file={file} found={found} />
-      <Cases file={file} seen={found.length} onOpen={onCase} />
+      <Cases file={file} locked={locked} onOpen={onCase} />
     </ScrollView>
     <Enter delay={300} style={s.actions}>
       <Button kind="plain" onPress={onHome}>{t('Main menu')}</Button>

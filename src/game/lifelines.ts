@@ -4,8 +4,8 @@ import type { Option, PhoneState, Question, Talk } from './types.ts';
 export type LifelineKind = 'lace' | 'undo' | 'tongue';
 /** The one lifeline of a game. `at` is the second it was used on the stairs, or the question at the door. */
 export type Lifeline = { kind: LifelineKind; at: number };
-/** `day` is the last day a free one was used, `extra` the ones that were bought. */
-export type Purse = { day: string; used: number; extra: number };
+/** `day` is the last day a free one was used, `extra` the ones that were bought, `paid` the payments already counted. */
+export type Purse = { day: string; used: number; extra: number; paid?: string[] };
 
 export const FREE_A_DAY = 2;
 export const PACK = 5;
@@ -27,7 +27,7 @@ const whole = (x: unknown): x is number => Number.isInteger(x) && (x as number) 
 export function openPurse(raw: string | null): Purse {
   try {
     const d = JSON.parse(raw ?? 'null');
-    return typeof d?.day === 'string' && whole(d.used) && whole(d.extra) ? { day: d.day, used: d.used, extra: d.extra } : NEW_PURSE;
+    return typeof d?.day === 'string' && whole(d.used) && whole(d.extra) ? { day: d.day, used: d.used, extra: d.extra, ...(Array.isArray(d.paid) && { paid: d.paid.filter((x: unknown) => typeof x === 'string') }) } : NEW_PURSE;
   } catch {
     return NEW_PURSE;
   }

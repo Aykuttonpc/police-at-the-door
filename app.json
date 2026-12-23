@@ -60,6 +60,9 @@
       ]
     },
     "plugins": [
+      "./plugins/no-push",
+      "expo-notifications",
+      "expo-iap",
       [
         "expo-font",
         {

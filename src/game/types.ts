@@ -63,7 +63,7 @@ export type CaseFile = {
   id: string;
   title: string;
   teaser: string;
-  /** Shown to measure interest; nothing is sold yet. */
+  /** What the store is expected to ask; the free case has none. */
   price?: string;
   intro: string[];
   owner: string;

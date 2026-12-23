@@ -10,12 +10,15 @@ import { Album } from '../ui/Album';
 import { arrivalOf } from '../ui/Art';
 import { Building } from '../ui/Building';
 import { Button } from '../ui/Button';
+import { tagOf, useShop } from '../ui/shop';
+import { caseSku } from '../ui/store';
 import { F, U } from '../ui/theme';
 
-type Props = { file: CaseFile; found: string[]; onBack: () => void; onStart: (timed: boolean) => void };
+type Props = { file: CaseFile; found: string[]; locked: boolean; onBack: () => void; onStart: (timed: boolean) => void };
 
-export function Intro({ file, found, onBack, onStart }: Props) {
+export function Intro({ file, found, locked, onBack, onStart }: Props) {
   const still = useStill();
+  const { busy, tags, buy } = useShop();
   const { height } = useWindowDimensions();
   const Arrival = arrivalOf(file.id);
   const [climb, setClimb] = useState(0.06);
@@ -45,8 +48,12 @@ export function Intro({ file, found, onBack, onStart }: Props) {
       <View style={s.album}><Album key={file.id} file={file} found={found} folded /></View>
     </ScrollView>
     <Enter delay={200} style={s.actions}>
-      <Button kind="plain" onPress={() => onStart(false)}>{t('No timer')}</Button>
-      <Alive kind="hop" every={2600} delay={1800} style={s.fill}><Button onPress={() => onStart(true)}>{t('Unlock the phone')}</Button></Alive>
+      {!locked && <Button kind="plain" onPress={() => onStart(false)}>{t('No timer')}</Button>}
+      <Alive kind="hop" every={2600} delay={1800} style={s.fill}>
+        {locked
+          ? <Button disabled={!!busy} onPress={() => buy(caseSku(file.id))}>{t('Get it for {price}', { price: tagOf(tags, caseSku(file.id), t('$2.99')) })}</Button>
+          : <Button onPress={() => onStart(true)}>{t('Unlock the phone')}</Button>}
+      </Alive>
     </Enter>
     </View>
   );
