@@ -1,4 +1,8 @@
 mkdir -p proof
+# The emulator's own home screen can hang and cover the game with a dialog.
+# A hang in the game still fails: Android then kills it instead of asking.
+adb shell settings put global hide_error_dialogs 1
+adb shell am force-stop com.google.android.apps.nexuslauncher
 adb install police-at-the-door.apk
 adb logcat -c
 OK=0
