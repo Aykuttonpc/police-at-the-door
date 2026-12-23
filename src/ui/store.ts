@@ -10,7 +10,8 @@ export type Paid = { sku: string; id: string; at: number };
 
 export const LIFELINES = 'lifelines_5';
 export const MONTH = 'pass_month';
-export const lookSku = (id: string) => `look_${id}`;
+/** Apple lets a developer use a product code once across all of its games, and another one has look_chef. */
+export const lookSku = (id: string) => (id === 'chef' ? 'look_lasagna' : `look_${id}`);
 export const setSku = (id: string) => `set_${id}`;
 export const caseSku = (id: string) => `case_${id}`;
 
