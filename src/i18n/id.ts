@@ -1960,6 +1960,8 @@ export const ID: Record<string, string> = {
   'You asked if it was a paper jam. Diane never answered. I’d say she’s the one who’s jammed.': 'Anda bertanya apa sakitnya kertas macet. Bu Diane tidak pernah menjawab. Menurut saya, yang macet itu dia.',
   'Language': 'Bahasa',
   'Restore purchases': 'Pulihkan pembelian',
+  'Privacy': 'Privasi',
+  'Support': 'Bantuan',
   'The store didn’t answer': 'Toko tidak merespons',
   'Please try again in a moment. If you already paid, it arrives by itself.': 'Coba lagi sebentar. Kalau kamu sudah membayar, barangnya datang sendiri.',
   'Waiting for approval': 'Menunggu persetujuan',

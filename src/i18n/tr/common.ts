@@ -670,6 +670,8 @@ export const TR: Record<string, string> = {
   'You wrote “just keep quiet.” Nobody writes that for fun.': '“Yeter ki sus” yazmışsınız. Bunu kimse keyfinden yazmaz.',
   'You stand by it. You also wrote “just keep quiet.” Who’s standing by that?': 'Sözünüzün arkasındasınız. Bir de “Yeter ki sus” var. Onun arkasında kim duruyor?',
   'Restore purchases': 'Satın aldıklarımı geri yükle',
+  'Privacy': 'Gizlilik',
+  'Support': 'Destek',
   'The store didn’t answer': 'Mağaza yanıt vermedi',
   'Please try again in a moment. If you already paid, it arrives by itself.': 'Biraz sonra yeniden dene. Ödeme yaptıysan kendiliğinden gelir.',
   'Waiting for approval': 'Onay bekleniyor',

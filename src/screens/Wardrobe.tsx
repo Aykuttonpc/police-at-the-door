@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Linking, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../ui/Text';
 import { t } from '../i18n';
@@ -20,6 +20,7 @@ type Tab = 'sets' | Kind;
 const TABS: Tab[] = ['sets', ...KINDS];
 const label = (tab: Tab) => ({ sets: t('Sets'), cop: t('Officer'), you: t('You'), car: t('Car'), phone: t('Phone'), sky: t('Night') })[tab];
 const COLUMNS = 5;
+const open = (page: string) => { Linking.openURL('https://aykuttonpc.github.io/police-at-the-door/' + page).catch(() => {}); };
 
 /** Looks only change what is drawn, never the odds at the door. */
 export function Wardrobe({ closet, caseId, left, pass, onChange, onBack }: Props) {
@@ -101,7 +102,10 @@ export function Wardrobe({ closet, caseId, left, pass, onChange, onBack }: Props
         ? <Button kind="plain" onPress={onBack}>{t('All set. Back to the menu')}</Button>
         : <Button onPress={put} disabled={!mine && !!busy}>{mine ? t('Use it') : t('Get it for {price}', { price })}</Button>}
       </>}
-      <Pressable accessibilityRole="button" disabled={!!busy} onPress={restore} style={s.restore}><Text maxFontSizeMultiplier={1.2} style={s.restoreText}>{t('Restore purchases')}</Text></Pressable>
+      <View style={s.links}>
+        {([[t('Restore purchases'), 'button', restore], [t('Privacy'), 'link', () => open('privacy.html')], [t('Support'), 'link', () => open('')]] as const).map(([name, role, run]) =>
+          <Pressable key={name} accessibilityRole={role} disabled={!!busy} onPress={run} style={s.restore}><Text maxFontSizeMultiplier={1.2} style={s.restoreText}>{name}</Text></Pressable>)}
+      </View>
     </View>
   );
 }
@@ -129,6 +133,7 @@ const s = StyleSheet.create({
   thumbOn: { borderColor: U.lamp },
   price: { fontFamily: F.head, fontSize: 16, lineHeight: 20, color: U.soft },
   on: { color: U.lamp },
-  restore: { minHeight: 40, justifyContent: 'center', alignSelf: 'center', paddingHorizontal: 16 },
+  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+  restore: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 9 },
   restoreText: { fontSize: 14, color: U.haze, textDecorationLine: 'underline' },
 });

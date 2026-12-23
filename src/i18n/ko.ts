@@ -1960,6 +1960,8 @@ export const KO: Record<string, string> = {
   'You asked if it was a paper jam. Diane never answered. I’d say she’s the one who’s jammed.': '용지 걸림이냐고 물으셨네요. 다이앤 씨는 대답이 없고요. 제가 보기엔 걸린 쪽은 다이앤 씨예요.',
   'Language': '언어',
   'Restore purchases': '구매 복원',
+  'Privacy': '개인정보',
+  'Support': '고객 지원',
   'The store didn’t answer': '스토어가 응답하지 않아요',
   'Please try again in a moment. If you already paid, it arrives by itself.': '잠시 후 다시 시도해 주세요. 이미 결제했다면 저절로 도착해요.',
   'Waiting for approval': '승인 대기 중',

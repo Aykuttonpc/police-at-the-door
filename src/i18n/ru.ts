@@ -1960,6 +1960,8 @@ export const RU: Record<string, string> = {
   'You asked if it was a paper jam. Diane never answered. I’d say she’s the one who’s jammed.': 'Вы спросили, не зажевала ли она бумагу. Дайан не ответила. По-моему, заело саму Дайан.',
   'Language': 'Язык',
   'Restore purchases': 'Восстановить покупки',
+  'Privacy': 'Конфиденциальность',
+  'Support': 'Поддержка',
   'The store didn’t answer': 'Магазин не ответил',
   'Please try again in a moment. If you already paid, it arrives by itself.': 'Попробуй ещё раз чуть позже. Если оплата уже прошла, всё придёт само.',
   'Waiting for approval': 'Ожидаем подтверждения',

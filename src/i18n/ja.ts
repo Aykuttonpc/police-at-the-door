@@ -1960,6 +1960,8 @@ export const JA: Record<string, string> = {
   'You asked if it was a paper jam. Diane never answered. I’d say she’s the one who’s jammed.': '紙づまりかと聞いていますね。ダイアンさんは答えていない。詰まっているのは、あちらのようです。',
   'Language': '言語',
   'Restore purchases': '購入を復元',
+  'Privacy': 'プライバシー',
+  'Support': 'サポート',
   'The store didn’t answer': 'ストアから応答がありません',
   'Please try again in a moment. If you already paid, it arrives by itself.': '少し待ってからもう一度お試しください。支払い済みなら自動で届きます。',
   'Waiting for approval': '承認待ち',

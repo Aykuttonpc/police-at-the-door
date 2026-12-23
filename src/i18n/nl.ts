@@ -1960,6 +1960,8 @@ export const NL: Record<string, string> = {
   'You asked if it was a paper jam. Diane never answered. I’d say she’s the one who’s jammed.': 'U vroeg of er papier vastzat. Diane heeft nooit geantwoord. Volgens mij is zij degene die vastzit.',
   'Language': 'Taal',
   'Restore purchases': 'Aankopen herstellen',
+  'Privacy': 'Privacy',
+  'Support': 'Hulp',
   'The store didn’t answer': 'De winkel gaf geen antwoord',
   'Please try again in a moment. If you already paid, it arrives by itself.': 'Probeer het zo nog eens. Als je al betaald hebt, komt het vanzelf.',
   'Waiting for approval': 'Wachten op goedkeuring',

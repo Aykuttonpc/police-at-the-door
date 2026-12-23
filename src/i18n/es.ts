@@ -1960,6 +1960,8 @@ export const ES: Record<string, string> = {
   'You asked if it was a paper jam. Diane never answered. I’d say she’s the one who’s jammed.': 'Preguntó si era un atasco de papel. Diane nunca contestó. Yo diría que la atascada es ella.',
   'Language': 'Idioma',
   'Restore purchases': 'Restaurar compras',
+  'Privacy': 'Privacidad',
+  'Support': 'Ayuda',
   'The store didn’t answer': 'La tienda no respondió',
   'Please try again in a moment. If you already paid, it arrives by itself.': 'Inténtalo de nuevo en un momento. Si ya pagaste, llegará solo.',
   'Waiting for approval': 'Esperando aprobación',

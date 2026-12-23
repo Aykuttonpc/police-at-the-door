@@ -1960,6 +1960,8 @@ export const ZH: Record<string, string> = {
   'You asked if it was a paper jam. Diane never answered. I’d say she’s the one who’s jammed.': '您問她是不是卡紙。黛安一直沒回。我看卡住的是黛安。',
   'Language': '語言',
   'Restore purchases': '恢復購買',
+  'Privacy': '隱私權',
+  'Support': '支援',
   'The store didn’t answer': '商店沒有回應',
   'Please try again in a moment. If you already paid, it arrives by itself.': '請稍後再試。如果已經付款，東西會自動送到。',
   'Waiting for approval': '等待核准',
