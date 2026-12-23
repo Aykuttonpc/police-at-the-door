@@ -2,7 +2,7 @@ name: Android
 on:
   push:
     branches: [main, android]
-    paths: ['src/**', 'assets/**', 'locales/**', 'App.tsx', 'index.ts', 'app.json', 'metro.config.js', 'package.json', 'package-lock.json']
+    paths: ['src/**', 'assets/**', 'locales/**', 'App.tsx', 'index.ts', 'app.json', 'metro.config.js', 'package.json', 'package-lock.json', '.maestro/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
