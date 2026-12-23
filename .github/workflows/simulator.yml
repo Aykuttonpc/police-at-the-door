@@ -5,8 +5,8 @@ on:
       # GitHub sometimes has no free Mac of one kind while another is idle.
       mac:
         type: choice
-        options: [macos-26, macos-26-intel, macos-15]
-        default: macos-26
+        options: [xcode-27, macos-26, macos-26-intel, macos-15]
+        default: xcode-27
 permissions:
   contents: read
 jobs:
@@ -36,12 +36,13 @@ jobs:
           key: app-${{ runner.arch }}-${{ hashFiles('src/**', 'assets/**', 'locales/**', 'App.tsx', 'index.ts', 'app.json', 'metro.config.js', 'package-lock.json', '.github/workflows/simulator.yml') }}
       - if: steps.built.outputs.cache-hit != 'true'
         run: npm ci
-      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      # Release candidates share the folder with the finished versions, and Apple may refuse them.
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_2[67]*.app | while read -r x; do readlink -f "$x"; done | grep -viE 'beta|candidate' | sort -uV | tail -1)" && xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version
       - if: steps.built.outputs.cache-hit != 'true'
         run: npx expo prebuild --platform ios
       - name: Boot a simulator
         run: |
-          UDID=$(xcrun simctl list devices available | grep -E '^ +iPhone 1[67] \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          UDID=$(xcrun simctl list devices available | grep -E '^ +iPhone 1[678][^(]*\(' | tail -1 | grep -oE '[0-9A-F-]{36}')
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
       - name: Build

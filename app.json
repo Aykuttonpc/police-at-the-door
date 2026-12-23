@@ -72,7 +72,7 @@
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": ["en", "tr"]
+            "ios": ["en", "tr", "es", "pt", "fr", "de", "it", "nl", "pl", "ru", "id", "ja", "ko", "zh-Hant"]
           }
         }
       ],
@@ -82,6 +82,12 @@
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": { "enableSceneSupport": true }
         }
       ]
     ],

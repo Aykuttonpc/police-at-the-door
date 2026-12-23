@@ -8,8 +8,8 @@ on:
       # GitHub sometimes has no free Mac of one kind while another is idle.
       mac:
         type: choice
-        options: [macos-26, macos-26-intel, macos-15]
-        default: macos-26-intel
+        options: [xcode-27, macos-26, macos-26-intel, macos-15]
+        default: xcode-27
 permissions:
   contents: read
 concurrency: testflight
@@ -26,8 +26,8 @@ jobs:
       - run: node --test 'src/**/*.test.ts'
   send:
     needs: test
-    # The Intel Macs build more slowly, but the others often have none free and the job then fails.
-    runs-on: ${{ inputs.mac || 'macos-26-intel' }}
+    # Only this Mac has the iOS 27 SDK, which Apple asks for from April 2027.
+    runs-on: ${{ inputs.mac || 'xcode-27' }}
     timeout-minutes: 150
     environment: testflight
     steps:
@@ -35,7 +35,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22.23.2, cache: npm }
       - run: npm ci
-      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      # Release candidates share the folder with the finished versions, and Apple may refuse them.
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_2[67]*.app | while read -r x; do readlink -f "$x"; done | grep -viE 'beta|candidate' | sort -uV | tail -1)" && xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version
       - run: npx expo prebuild --platform ios
       - name: Signing files
         env:
@@ -46,7 +47,8 @@ jobs:
         run: |
           umask 077
           cd "$RUNNER_TEMP"
-          KEYCHAIN="$RUNNER_TEMP/build.keychain-db"; PASS=$(uuidgen)
+          # A new keychain with a password cannot be unlocked on macOS 27 Macs. This one is deleted at the end.
+          KEYCHAIN="$RUNNER_TEMP/build.keychain-db"; PASS=""
           security create-keychain -p "$PASS" "$KEYCHAIN"
           security set-keychain-settings -lut 7200 "$KEYCHAIN"
           security unlock-keychain -p "$PASS" "$KEYCHAIN"
