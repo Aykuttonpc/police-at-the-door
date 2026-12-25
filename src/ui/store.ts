@@ -9,6 +9,9 @@ export type Stock = { closet: Closet; cases: string[]; purse: Purse; pass: Pass 
 export type Paid = { sku: string; id: string; at: number };
 
 export const LIFELINES = 'lifelines_5';
+export const LIFELINES_BIG = 'lifelines_20';
+/** The only goods that can be bought again, with how many each one holds. */
+export const PACKS: Record<string, number> = { [LIFELINES]: 5, [LIFELINES_BIG]: 20 };
 export const MONTH = 'pass_month';
 /** Apple lets a developer use a product code once across all of its games, and another one has look_chef. */
 export const lookSku = (id: string) => (id === 'chef' ? 'look_lasagna' : `look_${id}`);
@@ -22,16 +25,16 @@ const GOODS: Record<string, { looks?: string[]; case?: string }> = {
   ...Object.fromEntries(SETS.map((x) => [setSku(x.id), { looks: KINDS.map((k) => x.outfit[k] as string) }])),
   ...Object.fromEntries(PAID_CASES.map((id) => [caseSku(id), { case: id }])),
 };
-export const SKUS = [...Object.keys(GOODS), LIFELINES, MONTH];
+export const SKUS = [...Object.keys(GOODS), ...Object.keys(PACKS), MONTH];
 
 export const canOpen = (id: string, cases: string[], covered: boolean) => covered || !PAID_CASES.includes(id) || cases.includes(id);
 
 const REMEMBERED = 60;
 /** The store can report one payment many times, so giving the same thing twice must change nothing. */
 export function grant(stock: Stock, { sku, id, at }: Paid): Stock {
-  if (sku === LIFELINES) {
+  if (PACKS[sku]) {
     const paid = stock.purse.paid ?? [];
-    return paid.includes(id) ? stock : { ...stock, purse: { ...restock(stock.purse), paid: [...paid, id].slice(-REMEMBERED) } };
+    return paid.includes(id) ? stock : { ...stock, purse: { ...restock(stock.purse, PACKS[sku]), paid: [...paid, id].slice(-REMEMBERED) } };
   }
   if (sku === MONTH) return { ...stock, pass: Math.max(stock.pass, monthFrom(at)) };
   const goods = GOODS[sku];

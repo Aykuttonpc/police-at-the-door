@@ -501,6 +501,7 @@ export const KO: Record<string, string> = {
   'Bite your tongue': '혀 깨물기',
   'Crosses out the worst answer to this question.': '이 질문에서 가장 나쁜 대답을 지워 준다.',
   'Get 5 for {price}': '{price}에 5개 받기',
+  'Get 20 for {price}': '{price}에 20개 받기',
   'Two free ones every day. They come back at midnight.': '매일 2개 무료. 자정에 다시 채워져요.',
   'Witch hunter': '마녀 사냥꾼',
   'Here for the lasagna': '라자냐 먹으러 왔음',

@@ -23,7 +23,7 @@ const SETTLE_MS = 350;
 type Progress = { index: number; talk: Talk };
 
 type Props = {
-  file: CaseFile; phone: PhoneState; novice: boolean; from: Progress; line: Lifeline | null; left: number; onLine: (l: Lifeline) => void; onMore: () => void;
+  file: CaseFile; phone: PhoneState; novice: boolean; from: Progress; line: Lifeline | null; left: number; onLine: (l: Lifeline) => void; onMore: (sku: string) => void;
   onProgress: (p: Progress) => void; onLeave: () => void; onEnd: (talk: Talk) => void;
 };
 

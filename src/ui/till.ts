@@ -1,7 +1,7 @@
 import { ErrorCode, fetchProducts, finishTransaction, getAvailablePurchases, initConnection, purchaseErrorListener, purchaseUpdatedListener, requestPurchase, restorePurchases, type Purchase } from 'expo-iap';
 import { Platform } from 'react-native';
 import { isOpen, monthFrom } from '../game/pass';
-import { LIFELINES, MONTH, SKUS, type Paid } from './store';
+import { MONTH, PACKS, SKUS, type Paid } from './store';
 
 export type Tag = { text: string; amount: number | null; currency: string };
 export type Outcome = 'cancelled' | 'waiting' | 'failed';
@@ -18,7 +18,7 @@ async function take(p: Purchase) {
   await hooks?.onPaid({ sku: p.productId, id: p.id, at: p.transactionDate });
   // Google sells a pass again only after the old one is used up. Until then it stays, so another phone can restore it.
   const over = p.productId === MONTH && Platform.OS === 'android' && !isOpen(monthFrom(p.transactionDate), Date.now());
-  await finishTransaction({ purchase: p, isConsumable: p.productId === LIFELINES || over });
+  await finishTransaction({ purchase: p, isConsumable: p.productId in PACKS || over });
 }
 
 async function sync() {

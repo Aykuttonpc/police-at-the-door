@@ -9,7 +9,7 @@ import { LifelineShelf, LifelineTab } from '../ui/Lifelines';
 import { LookCard, SetCard } from '../ui/LookCard';
 import { PassShelf, PassTab } from '../ui/Pass';
 import { sumOf, tagOf, useShop } from '../ui/shop';
-import { LIFELINES, lookSku, MONTH, setSku } from '../ui/store';
+import { lookSku, MONTH, setSku } from '../ui/store';
 import { refresh } from '../ui/till';
 import { apartPrice, bought, has, hasSet, KINDS, LOOKS, lookPrice, setPrice, SETS, wear, wearSet, wearsSet, type Closet, type Kind } from '../ui/looks';
 import { Enter, Press as Pressable } from '../ui/motion';
@@ -80,7 +80,7 @@ export function Wardrobe({ closet, caseId, left, pass, onChange, onBack }: Props
         ))}
       </View>
       {aside === 'pass' ? <PassShelf end={pass} caseId={caseId} short={height - inset.top - inset.bottom < 700} onGet={() => buy(MONTH)} onBack={onBack} />
-        : aside === 'jokers' ? <LifelineShelf left={left} onMore={() => buy(LIFELINES)} /> : <>
+        : aside === 'jokers' ? <LifelineShelf left={left} onMore={buy} /> : <>
       <View style={s.stage} onLayout={(e) => setRoom(e.nativeEvent.layout.height)}>
         {big > 0 && <Enter key={tab + look.id} from="pop" style={s.frame}>{picture(look.id, big)}</Enter>}
       </View>

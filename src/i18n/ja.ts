@@ -501,6 +501,7 @@ export const JA: Record<string, string> = {
   'Bite your tongue': '口は災いのもと',
   'Crosses out the worst answer to this question.': 'この質問で一番まずい答えに線を引く。',
   'Get 5 for {price}': '{price}で5つ手に入れる',
+  'Get 20 for {price}': '{price}で20個手に入れる',
   'Two free ones every day. They come back at midnight.': '毎日2つ無料。深夜0時に補充。',
   'Witch hunter': '魔女ハンター',
   'Here for the lasagna': 'ラザニア目当て',

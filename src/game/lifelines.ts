@@ -21,7 +21,7 @@ export const spend = (p: Purse, day: string): Purse => {
   const used = usedOn(p, day);
   return used < FREE_A_DAY ? { ...p, day, used: used + 1 } : { ...p, extra: Math.max(0, p.extra - 1) };
 };
-export const restock = (p: Purse): Purse => ({ ...p, extra: p.extra + PACK });
+export const restock = (p: Purse, n = PACK): Purse => ({ ...p, extra: p.extra + n });
 
 const whole = (x: unknown): x is number => Number.isInteger(x) && (x as number) >= 0;
 export function openPurse(raw: string | null): Purse {

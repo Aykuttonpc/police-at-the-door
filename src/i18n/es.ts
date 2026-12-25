@@ -501,6 +501,7 @@ export const ES: Record<string, string> = {
   'Bite your tongue': 'Muérdete la lengua',
   'Crosses out the worst answer to this question.': 'Tacha la peor respuesta a esta pregunta.',
   'Get 5 for {price}': 'Llévate 5 por {price}',
+  'Get 20 for {price}': 'Llévate 20 por {price}',
   'Two free ones every day. They come back at midnight.': 'Dos gratis cada día. Vuelven a medianoche.',
   'Witch hunter': 'Cacería de brujas',
   'Here for the lasagna': 'Vine por la lasaña',

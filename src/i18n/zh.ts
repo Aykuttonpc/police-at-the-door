@@ -501,6 +501,7 @@ export const ZH: Record<string, string> = {
   'Bite your tongue': '話到嘴邊',
   'Crosses out the worst answer to this question.': '劃掉這一題最糟的答案。',
   'Get 5 for {price}': '{price} 買 5 個',
+  'Get 20 for {price}': '{price} 買 20 個',
   'Two free ones every day. They come back at midnight.': '每天免費兩張，午夜補滿。',
   'Witch hunter': '獵巫人',
   'Here for the lasagna': '為千層麵而來',

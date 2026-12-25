@@ -501,6 +501,7 @@ export const RU: Record<string, string> = {
   'Bite your tongue': 'Прикуси язык',
   'Crosses out the worst answer to this question.': 'Вычёркивает худший ответ на этот вопрос.',
   'Get 5 for {price}': '5 штук за {price}',
+  'Get 20 for {price}': '20 штук за {price}',
   'Two free ones every day. They come back at midnight.': 'Каждый день две бесплатные. Обновляются в полночь.',
   'Witch hunter': 'Охота на ведьм',
   'Here for the lasagna': 'Зашли за лазаньей',

@@ -573,6 +573,7 @@ export const TR: Record<string, string> = {
   'Bite your tongue': 'Dilini ısır',
   'Crosses out the worst answer to this question.': 'Bu sorudaki en kötü cevabın üstünü çizer.',
   'Get 5 for {price}': '{price} karşılığında 5 joker al',
+  'Get 20 for {price}': '{price} karşılığında 20 joker al',
   'Two free ones every day. They come back at midnight.': 'Her gün iki ücretsiz joker. Gece yarısı yenilenir.',
   'Witch hunter': 'Cadı Avcısı',
   'Here for the lasagna': 'Lazanya için geldi',

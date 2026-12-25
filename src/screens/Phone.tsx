@@ -35,7 +35,7 @@ type Progress = Pick<Saved, 'elapsed' | 'replied' | 'waiting'>;
 type Props = {
   file: CaseFile; timed: boolean; novice: boolean; onLeave: () => void; phone: PhoneState; onChange: (p: PhoneState) => void; onDone: () => void;
   from: Progress; onProgress: (p: Progress) => void;
-  line: Lifeline | null; left: number; onLine: (l: Lifeline) => void; onMore: () => void;
+  line: Lifeline | null; left: number; onLine: (l: Lifeline) => void; onMore: (sku: string) => void;
 };
 
 export function Phone({ file, timed, novice, onLeave, phone, onChange, onDone, from, onProgress, line: usedLine, left: lifelines, onLine, onMore }: Props) {

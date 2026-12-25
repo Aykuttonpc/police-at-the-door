@@ -1,13 +1,13 @@
 import { useBack } from './back';
 import { useEffect } from 'react';
-import { AccessibilityInfo, ScrollView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from './Text';
 import { LACE_SECONDS, type LifelineKind } from '../game/lifelines';
 import { t } from '../i18n';
 import { Button } from './Button';
-import { lookPrice } from './looks';
+import { lookPrice, setPrice } from './looks';
 import { tagOf, useShop } from './shop';
-import { LIFELINES } from './store';
+import { LIFELINES, LIFELINES_BIG } from './store';
 import { Enter, Press as Pressable } from './motion';
 import { F, U } from './theme';
 
@@ -42,26 +42,37 @@ export function LifelineTab({ left, on, onPress }: { left: number; on: boolean; 
 }
 
 /** What each lifeline does and how many are left. They are used in the game, never here. */
-export function LifelineShelf({ left, onMore }: { left: number; onMore: () => void }) {
+export function LifelineShelf({ left, onMore }: { left: number; onMore: (sku: string) => void }) {
   const { busy, tags } = useShop();
+  const low = useWindowDimensions().height < 740;
   return (
     <>
-      <ScrollView style={s.shelf} contentContainerStyle={s.shelfIn} showsVerticalScrollIndicator={false}>
-        <Text maxFontSizeMultiplier={1.2} accessibilityLiveRegion="polite" style={s.left}>{t('Lifelines left: {n}', { n: count(left) })}</Text>
-        <Text maxFontSizeMultiplier={1.2} style={s.daily}>{Number.isFinite(left) ? t('Two free ones every day. They come back at midnight.') : t('Included in your pass')}</Text>
+      <ScrollView style={s.shelf} contentContainerStyle={[s.shelfIn, low && s.lowIn]} showsVerticalScrollIndicator={false}>
+        <Text maxFontSizeMultiplier={1.2} accessibilityLiveRegion="polite" style={[s.left, low && s.lowLeft]}>{t('Lifelines left: {n}', { n: count(left) })}</Text>
+        <Text maxFontSizeMultiplier={1.2} style={[s.daily, low && s.lowText]}>{Number.isFinite(left) ? t('Two free ones every day. They come back at midnight.') : t('Included in your pass')}</Text>
         {(Object.keys(TEXT) as LifelineKind[]).map((kind, i) => {
           const [name, note] = TEXT[kind]();
           return (
-            <Enter key={kind} from="right" delay={i * 60} style={s.about}>
-              <Text maxFontSizeMultiplier={1.2} style={[s.name, s.light]}>{name}</Text>
-              <Text maxFontSizeMultiplier={1.2} style={[s.note, s.light]}>{note}</Text>
+            <Enter key={kind} from="right" delay={i * 60} style={[s.about, low && s.lowAbout]}>
+              <Text maxFontSizeMultiplier={1.2} style={[s.name, s.light, low && s.lowName]}>{name}</Text>
+              <Text maxFontSizeMultiplier={1.2} style={[s.note, s.light, low && s.lowText]}>{note}</Text>
             </Enter>
           );
         })}
-        <Text maxFontSizeMultiplier={1.2} style={s.daily}>{t('Pick carefully. You only get one per game.')}</Text>
+        <Text maxFontSizeMultiplier={1.2} style={[s.daily, low && s.lowText]}>{t('Pick carefully. You only get one per game.')}</Text>
       </ScrollView>
-      {Number.isFinite(left) && <Button onPress={onMore} disabled={!!busy}>{t('Get 5 for {price}', { price: tagOf(tags, LIFELINES, lookPrice()) })}</Button>}
+      {Number.isFinite(left) && <More busy={!!busy} tags={tags} onMore={onMore} />}
     </>
+  );
+}
+
+/** The bigger box is cheaper for each one, so it stands first. */
+function More({ busy, tags, onMore }: { busy: boolean; tags: Parameters<typeof tagOf>[0]; onMore: (sku: string) => void }) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Button onPress={() => onMore(LIFELINES_BIG)} disabled={busy}>{t('Get 20 for {price}', { price: tagOf(tags, LIFELINES_BIG, setPrice()) })}</Button>
+      <Button kind="plain" onPress={() => onMore(LIFELINES)} disabled={busy}>{t('Get 5 for {price}', { price: tagOf(tags, LIFELINES, lookPrice()) })}</Button>
+    </View>
   );
 }
 
@@ -71,7 +82,7 @@ const TEXT: Record<LifelineKind, () => [string, string]> = {
   tongue: () => [t('Bite your tongue'), t('Crosses out the worst answer to this question.')],
 };
 
-type Props = { choices: { kind: LifelineKind; ready: boolean }[]; left: number; onUse: (kind: LifelineKind) => void; onMore: () => void; onClose: () => void };
+type Props = { choices: { kind: LifelineKind; ready: boolean }[]; left: number; onUse: (kind: LifelineKind) => void; onMore: (sku: string) => void; onClose: () => void };
 
 /** Never says which answer or clue is the right one, and a game takes only one, so money can't buy a way out. */
 export function LifelineSheet({ choices, left, onUse, onMore, onClose }: Props) {
@@ -92,7 +103,7 @@ export function LifelineSheet({ choices, left, onUse, onMore, onClose }: Props) 
             </Pressable>
           );
         }) : (
-          <Button onPress={onMore} disabled={!!busy}>{t('Get 5 for {price}', { price: tagOf(tags, LIFELINES, lookPrice()) })}</Button>
+          <More busy={!!busy} tags={tags} onMore={onMore} />
         )}
         <Pressable accessibilityRole="button" onPress={onClose} style={s.close}><Text maxFontSizeMultiplier={1.3} style={s.closeText}>{t('Keep playing')}</Text></Pressable>
       </Enter>
@@ -116,6 +127,11 @@ const s = StyleSheet.create({
   shelfIn: { flexGrow: 1, justifyContent: 'center', gap: 6 },
   about: { backgroundColor: U.night, borderRadius: 8, borderWidth: 1.5, borderColor: U.edge, paddingHorizontal: 14, paddingVertical: 6 },
   light: { color: U.paper },
+  lowIn: { gap: 4 },
+  lowLeft: { fontSize: 22, lineHeight: 25 },
+  lowText: { fontSize: 13, lineHeight: 16 },
+  lowAbout: { paddingVertical: 3 },
+  lowName: { fontSize: 19, lineHeight: 22 },
   left: { fontFamily: F.title, fontSize: 28, lineHeight: 32, color: U.paper, textAlign: 'center' },
   daily: { fontSize: 15, lineHeight: 20, color: U.soft, textAlign: 'center' },
   veil: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(8,10,46,0.88)', justifyContent: 'center', padding: 24 },

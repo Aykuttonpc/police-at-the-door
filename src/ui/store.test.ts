@@ -8,9 +8,9 @@ import { canOpen, caseSku, grant, LIFELINES, lookSku, MONTH, openCases, setSku, 
 const EMPTY: Stock = { closet: NEW_CLOSET, cases: [], purse: NEW_PURSE, pass: NO_PASS };
 const paid = (sku: string, id = 'a', at = Date.UTC(2026, 11, 23)) => ({ sku, id, at });
 
-test('the shelf holds 55 products with names both stores accept', () => {
-  assert.equal(SKUS.length, 55);
-  assert.equal(new Set(SKUS).size, 55);
+test('the shelf holds 56 products with names both stores accept', () => {
+  assert.equal(SKUS.length, 56);
+  assert.equal(new Set(SKUS).size, 56);
   for (const sku of SKUS) assert.match(sku, /^[a-z][a-z0-9_]{2,39}$/);
 });
 
@@ -28,6 +28,7 @@ test('a second pack of lifelines counts, also after a restart', () => {
   const kept = { ...one, purse: openPurse(JSON.stringify(spend(one.purse, '2026-1-1'))) };
   assert.deepEqual(grant(kept, paid(LIFELINES)), kept);
   assert.equal(grant(kept, paid(LIFELINES, 'b')).purse.extra, 2 * PACK);
+  assert.equal(grant(kept, paid('lifelines_20', 'c')).purse.extra, PACK + 20);
 });
 
 test('a set brings its five looks, a look only itself', () => {

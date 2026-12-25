@@ -30,7 +30,7 @@ import { finishDay, giftFor, isPerfect, NEW_DAILY, openDaily, playedOn, wins } f
 import { plan } from './src/ui/nudge';
 import { askNudges, setNudges } from './src/ui/remind';
 import { say, ShopContext, type Shop } from './src/ui/shop';
-import { canOpen, grant, LIFELINES, lookSku, openCases, PAID_CASES, setSku, type Paid, type Stock } from './src/ui/store';
+import { canOpen, grant, lookSku, openCases, PAID_CASES, setSku, type Paid, type Stock } from './src/ui/store';
 import { buy, openTill, restore } from './src/ui/till';
 import { Enter } from './src/ui/motion';
 import { useBack } from './src/ui/back';
@@ -224,7 +224,7 @@ function Game() {
   const lifelines = {
     left: covered ? Infinity : leftOf(purse, today()),
     onLine: (line: Lifeline) => { keep({ line }); if (!covered) store({ ...held.current, purse: spend(held.current.purse, today()) }).catch(() => {}); },
-    onMore: () => purchase(LIFELINES),
+    onMore: (sku: string) => purchase(sku),
   };
   const start = (withTimer: boolean) => {
     const fresh = newPhone();
