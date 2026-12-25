@@ -25,6 +25,7 @@ import { Wardrobe } from './src/screens/Wardrobe';
 import { PHONES } from './src/ui/Phones';
 import { SKIES } from './src/ui/Skies';
 import { KINDS, LOOKS, NEW_CLOSET, SETS, Worn, dressed, openCloset, own, wear, wearSet, type Closet } from './src/ui/looks';
+import { isNear, openRank, pointsOf, rankOf } from './src/ui/ranks';
 import { finishDay, giftFor, isPerfect, NEW_DAILY, openDaily, playedOn, wins } from './src/ui/daily';
 import { plan } from './src/ui/nudge';
 import { askNudges, setNudges } from './src/ui/remind';
@@ -46,6 +47,7 @@ const PASS_KEY = 'pass';
 const CASES_KEY = 'cases';
 const DAILY_KEY = 'daily';
 const NUDGE_KEY = 'nudge';
+const RANK_KEY = 'rank';
 const RUN_KEY = 'unfinished';
 const MUSIC = { menu: 'menu', intro: 'menu', phone: 'phone', talk: 'interrogation', end: null, duel: 'phone', daily: 'interrogation', wardrobe: 'menu' } as const;
 const PLAYABLE = CASES.filter((c) => c.file);
@@ -78,6 +80,8 @@ function Game() {
   const [tags, setTags] = useState<Shop['tags']>({});
   const [daily, setDaily] = useState(NEW_DAILY);
   const [gift, setGift] = useState<string | null>(null);
+  const paidRank = useRef(0);
+  const [risen, setRisen] = useState<{ gift: string | null } | null>(null);
   const [nudge, setNudge] = useState(false);
   const { closet: hung, purse, pass } = stock;
   const [sound, setSoundOn] = useState(true);
@@ -88,6 +92,7 @@ function Game() {
   const file = entry.file as CaseFile;
   const found = seen[entry.id] ?? [];
   const novice = Object.values(seen).every((e) => e.length === 0);
+  const rank = rankOf(pointsOf(seen, daily.stamps)), near = isNear(rank);
   const goHome = () => { setHalf(run.current); setScreen('menu'); };
   useBack(() => { if (screen === 'menu') return false; goHome(); });
   setLang(lang);
@@ -127,16 +132,17 @@ function Game() {
   }, []);
   useEffect(() => {
     AsyncStorage.getItem(DAILY_KEY).then((raw) => setDaily(openDaily(raw))).catch(() => {});
+    AsyncStorage.getItem(RANK_KEY).then((raw) => { paidRank.current = Math.max(paidRank.current, openRank(raw)); }).catch(() => {});
     AsyncStorage.getItem(NUDGE_KEY).then((v) => setNudge(v === 'on')).catch(() => {});
   }, []);
   // Counted from the last visit, so nobody is called back to a game they just closed.
   useEffect(() => {
     if (!nudge) return;
-    const again = () => { setNudges(plan(new Date())).catch(() => {}); };
+    const again = () => { setNudges(plan(new Date(), near)).catch(() => {}); };
     again();
     const away = AppState.addEventListener('change', (to) => { if (to === 'background') again(); });
     return () => away.remove();
-  }, [nudge, lang]);
+  }, [nudge, lang, near]);
   useEffect(() => { music(MUSIC[screen]); }, [screen]);
 
   const changeLang = (l: Lang) => { choose(l); AsyncStorage.setItem(LANG_KEY, l).catch(() => {}); };
@@ -166,6 +172,16 @@ function Game() {
     }
     await store(next);
   };
+  /** A new rank brings one free look. */
+  const climb = (points: number) => {
+    const { step } = rankOf(points);
+    if (step <= paidRank.current) return setRisen(null);
+    paidRank.current = step;
+    AsyncStorage.setItem(RANK_KEY, String(step)).catch(() => {});
+    const won = giftFor(held.current.closet);
+    if (won) dress(wear(own(held.current.closet, [won.id]), won.kind, won.id));
+    setRisen({ gift: won ? LOOKS[won.kind].find((l) => l.id === won.id)!.name() : null });
+  };
   const endDay = (marks: boolean[]) => {
     const next = finishDay(daily, marks);
     setDaily(next);
@@ -182,7 +198,7 @@ function Game() {
     const ok = on && (await askNudges().catch(() => false));
     setNudge(ok);
     AsyncStorage.setItem(NUDGE_KEY, ok ? 'on' : 'off').catch(() => {});
-    setNudges(ok ? plan(new Date()) : []).catch(() => {});
+    setNudges(ok ? plan(new Date(), near) : []).catch(() => {});
     if (on && !ok) say.quiet();
   };
   const purchase = (sku: string) => {
@@ -237,6 +253,7 @@ function Game() {
     run.current = null;
     AsyncStorage.removeItem(RUN_KEY).catch(() => {});
     setTalk(result);
+    climb(pointsOf({ ...seen, [of.id]: next }, daily.stamps));
     setSeen({ ...seen, [of.id]: next });
     AsyncStorage.setItem(storeKey(of.id), next.join(',')).catch(() => {});
     play(of.file!.endings[ending].bad ? 'ending_bad' : 'ending_good');
@@ -250,13 +267,13 @@ function Game() {
       <StatusBar style="light" />
       <SafeAreaView style={[s.root, screen === 'menu' && { backgroundColor: SKIES[closet.sky].base }, screen === 'phone' && { backgroundColor: PHONES[closet.phone].top }]}>
         <Enter key={screen === 'intro' ? entry.id : screen} from={screen === 'menu' ? 'fade' : screen === 'talk' || screen === 'end' ? 'pop' : 'right'} style={s.fill}>
-        {screen === 'menu' && <Menu stamps={daily.stamps} played={playedOn(daily)} onDaily={() => setScreen('daily')} locked={locked} half={half} onResume={resume} seen={seen} onCase={openCase} onDuel={() => setScreen('duel')} onWardrobe={() => setScreen('wardrobe')} lang={lang} onLang={changeLang} sound={sound} onSound={changeSound} />}
+        {screen === 'menu' && <Menu rank={rank} stamps={daily.stamps} played={playedOn(daily)} onDaily={() => setScreen('daily')} locked={locked} half={half} onResume={resume} seen={seen} onCase={openCase} onDuel={() => setScreen('duel')} onWardrobe={() => setScreen('wardrobe')} lang={lang} onLang={changeLang} sound={sound} onSound={changeSound} />}
         {screen === 'daily' && <Daily daily={daily} played={playedOn(daily)} gift={gift} nudge={nudge} onNudge={remindMe} onDone={endDay} onHome={goHome} />}
         {screen === 'intro' && <Intro key={entry.id} file={file} locked={locked.includes(entry.id)} found={found} onStart={start} onBack={goHome} />}
         {screen === 'phone' && <Phone file={file} timed={timed} novice={novice} onLeave={goHome} phone={phone} onChange={(p) => { setPhone(p); keep({ phone: p }); }}
           {...lifelines} line={run.current!.line} from={run.current!} onProgress={keep} onDone={() => { keep({ index: 0 }); setScreen('talk'); }} />}
         {screen === 'talk' && <Interrogation file={file} phone={phone} novice={novice} from={{ index: run.current!.index ?? 0, talk: run.current!.talk }} {...lifelines} line={run.current!.line} onProgress={keep} onLeave={goHome} onEnd={(r) => finish(r)} />}
-        {screen === 'end' && <Ending file={file} talk={talk} found={found} onAgain={() => start(timed)} onHome={goHome} locked={locked} onCase={openCase} />}
+        {screen === 'end' && <Ending rank={rank} up={risen !== null} gift={risen?.gift ?? null} file={file} talk={talk} found={found} onAgain={() => start(timed)} onHome={goHome} locked={locked} onCase={openCase} />}
         {screen === 'wardrobe' && <Wardrobe closet={closet} caseId={entry.id} left={lifelines.left} pass={covered ? pass : null} onChange={dress} onBack={() => setScreen('menu')} />}
         {screen === 'duel' && <Duel locked={locked} onCase={openCase} onHome={goHome} />}
         </Enter>

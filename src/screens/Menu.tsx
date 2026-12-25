@@ -12,13 +12,15 @@ import { CARD } from '../ui/daily';
 import { tagOf, useShop } from '../ui/shop';
 import { caseSku } from '../ui/store';
 import { useWorn } from '../ui/looks';
+import { RankLine } from '../ui/Rank';
+import type { Rank } from '../ui/ranks';
 import { NightSky } from '../ui/Skies';
 import { CaseWindow } from '../ui/Windows';
 import { F, U } from '../ui/theme';
 
-type Props = { stamps: number; played: boolean; onDaily: () => void; locked: string[]; half: Saved | null; onResume: () => void; seen: Record<string, string[]>; onCase: (id: string) => void; onDuel: () => void; onWardrobe: () => void; lang: Lang; onLang: (l: Lang) => void; sound: boolean; onSound: (on: boolean) => void };
+type Props = { rank: Rank; stamps: number; played: boolean; onDaily: () => void; locked: string[]; half: Saved | null; onResume: () => void; seen: Record<string, string[]>; onCase: (id: string) => void; onDuel: () => void; onWardrobe: () => void; lang: Lang; onLang: (l: Lang) => void; sound: boolean; onSound: (on: boolean) => void };
 
-export function Menu({ stamps, played, onDaily, locked, half, onResume, seen, onCase, onDuel, onWardrobe, lang, onLang, sound, onSound }: Props) {
+export function Menu({ rank, stamps, played, onDaily, locked, half, onResume, seen, onCase, onDuel, onWardrobe, lang, onLang, sound, onSound }: Props) {
   const still = useStill();
   const { tags } = useShop();
   const siren = useSiren(still);
@@ -46,7 +48,7 @@ export function Menu({ stamps, played, onDaily, locked, half, onResume, seen, on
       </View>
       <Enter from="left" style={s.head}>
         <Alive kind="knock" every={5200} delay={1500}><Text maxFontSizeMultiplier={1.1} adjustsFontSizeToFit numberOfLines={1} accessibilityRole="header" style={[s.title, t('Police at the door').length > 14 && s.long, short && s.low]}>{t('Police at the door')}</Text></Alive>
-        {height >= 600 && <Text maxFontSizeMultiplier={1.3} style={s.lead}>{t('Whose phone are you wiping?')}</Text>}
+        {height >= 600 && (rank.have > 0 ? <RankLine rank={rank} /> : <Text maxFontSizeMultiplier={1.3} style={s.lead}>{t('Whose phone are you wiping?')}</Text>)}
       </Enter>
       <Skyline />
       </View>

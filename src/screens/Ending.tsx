@@ -9,12 +9,14 @@ import { Button } from '../ui/Button';
 import { Confetti } from '../ui/Confetti';
 import { Cases } from '../ui/Cases';
 import { More } from '../ui/More';
+import { RankCard } from '../ui/Rank';
+import type { Rank } from '../ui/ranks';
 import { ShareBox } from '../ui/ShareBox';
 import { F, U } from '../ui/theme';
 
-type Props = { file: CaseFile; talk: Talk; found: string[]; locked: string[]; onCase: (id: string) => void; onAgain: () => void; onHome: () => void };
+type Props = { rank: Rank; up: boolean; gift: string | null; file: CaseFile; talk: Talk; found: string[]; locked: string[]; onCase: (id: string) => void; onAgain: () => void; onHome: () => void };
 
-export function Ending({ file, talk, found, onAgain, onHome, locked, onCase }: Props) {
+export function Ending({ rank, up, gift, file, talk, found, onAgain, onHome, locked, onCase }: Props) {
   const ending = file.endingOf(talk);
   const { width } = useWindowDimensions();
   const caught = [...new Set(talk.caughtBy)];
@@ -25,7 +27,9 @@ export function Ending({ file, talk, found, onAgain, onHome, locked, onCase }: P
       <Enter from="pop" style={s.art}><EndingArt of={file.id} id={ending} width={Math.min(width - 32, 488)} /></Enter>
       <Enter from="stamp" delay={260}><Text maxFontSizeMultiplier={1.2} accessibilityRole="header" style={s.title}>{t(file.endings[ending].title)}</Text></Enter>
       <Enter delay={420}><Text maxFontSizeMultiplier={1.4} style={s.body}>{t(file.endings[ending].body)}</Text></Enter>
+      {up && <RankCard rank={rank} up gift={gift} />}
       <More file={file} found={found} />
+      {!up && <RankCard rank={rank} up={false} gift={null} />}
       <ShareBox file={file} ending={ending} talk={talk} seen={found.length} />
       {caught.length > 0 && <Proofs file={file} title={t('What gave you away')} ids={caught} />}
       {helped.length > 0 && <Proofs file={file} title={t('What helped you')} ids={helped} />}
@@ -36,7 +40,7 @@ export function Ending({ file, talk, found, onAgain, onHome, locked, onCase }: P
       <Button kind="plain" onPress={onHome}>{t('Main menu')}</Button>
       <Alive kind="hop" every={3200} delay={2400} style={s.fill}><Button onPress={onAgain}>{t('Try it another way')}</Button></Alive>
     </Enter>
-    {!file.endings[ending].bad && <Confetti />}
+    {(up || !file.endings[ending].bad) && <Confetti />}
     </View>
   );
 }
