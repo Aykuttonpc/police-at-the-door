@@ -716,4 +716,9 @@ export const TR: Record<string, string> = {
   'Your free look: {name}': 'Bedava görünümün: {name}',
   'Every ending and every daily round counts.': 'Her son ve her günlük tur sayılır.',
   'So close to a new rank': 'Yeni rütbeye çok az kaldı',
+  'More games': 'Diğer oyunlar',
+  'Get': 'Al',
+  'Be the cat. Knock it all down.': 'Kedi ol. Ne varsa devir.',
+  'Shake a wet dog. Ruin a room.': 'Islak köpeği silkele. Odayı mahvet.',
+  'A greedy raccoon and a lot of snacks.': 'Açgözlü bir rakun ve bir sürü abur cubur.',
 };

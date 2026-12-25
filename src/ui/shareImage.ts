@@ -2,6 +2,7 @@ import { File, Paths } from 'expo-file-system';
 import { PixelRatio, Platform, Share } from 'react-native';
 import type Svg from 'react-native-svg';
 import { CARD_H, CARD_W } from './cardSize';
+import { dare } from './friends';
 
 // iOS saves the drawing at its on-screen size times the pixel ratio, Android at the size it is asked for.
 const ratio = Platform.OS === 'ios' ? PixelRatio.get() : 1;
@@ -29,6 +30,6 @@ export async function shareImage(svg: Svg | null, text: string): Promise<boolean
     await shareAsync(file.uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: text });
     return true;
   } catch {
-    return Share.share({ message: text }).then(() => true, () => false);
+    return Share.share({ message: dare(text, Platform.OS) }).then(() => true, () => false);
   }
 }

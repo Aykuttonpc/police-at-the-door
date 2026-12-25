@@ -2006,4 +2006,9 @@ export const KO: Record<string, string> = {
   'Your free look: {name}': '무료 스타일: {name}',
   'Every ending and every daily round counts.': '모든 결말과 매일의 도전이 점수가 돼.',
   'So close to a new rank': '새 등급이 코앞이야',
+  'More games': '다른 게임',
+  'Get': '받기',
+  'Be the cat. Knock it all down.': '고양이가 되어 다 떨어뜨리세요.',
+  'Shake a wet dog. Ruin a room.': '젖은 개를 흔들어 방을 망치세요.',
+  'A greedy raccoon and a lot of snacks.': '욕심 많은 너구리와 잔뜩 쌓인 간식.',
 };

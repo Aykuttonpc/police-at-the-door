@@ -2006,4 +2006,9 @@ export const ZH: Record<string, string> = {
   'Your free look: {name}': '你的免費造型:{name}',
   'Every ending and every daily round counts.': '每個結局和每天的挑戰都算數。',
   'So close to a new rank': '就快升級了',
+  'More games': '更多游戏',
+  'Get': '获取',
+  'Be the cat. Knock it all down.': '变成猫，把东西全推下去。',
+  'Shake a wet dog. Ruin a room.': '甩干湿狗狗，毁掉整个房间。',
+  'A greedy raccoon and a lot of snacks.': '一只贪吃的浣熊和一大堆零食。',
 };

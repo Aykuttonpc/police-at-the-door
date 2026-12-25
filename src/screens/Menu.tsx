@@ -6,6 +6,8 @@ import { CASES } from '../cases';
 import type { Saved } from '../game/save';
 import { LANGS, t, type Lang } from '../i18n';
 import { Languages } from '../ui/Languages';
+import { More as OurGames } from '../ui/OurGames';
+import { play } from '../ui/sound';
 import { moreEndings, Pieces } from '../ui/More';
 import { Facade, SirenWash, Skyline, Street, useSiren } from '../ui/Street';
 import { CARD } from '../ui/daily';
@@ -36,12 +38,13 @@ export function Menu({ rank, stamps, played, onDaily, locked, half, onResume, se
       <View>
       <NightSky look={useWorn().sky} still={still} />
       <View style={s.bar}>
-        <Pressable accessibilityRole="switch" accessibilityState={{ checked: sound }} onPress={() => onSound(!sound)} style={[s.item, narrow && s.slim]}>
-          <Text maxFontSizeMultiplier={1.3} style={s.itemText}>{sound ? t('Sound on') : t('Sound off')}</Text>
+        <Pressable accessibilityRole="switch" accessibilityState={{ checked: sound }} onPress={() => onSound(!sound)} style={[s.item, s.gives, narrow && s.slim]}>
+          <Text maxFontSizeMultiplier={1.3} numberOfLines={1} adjustsFontSizeToFit style={s.itemText}>{sound ? t('Sound on') : t('Sound off')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={onWardrobe} style={({ pressed }) => [s.item, narrow && s.slim, pressed && s.dim]}>
           <View style={s.pill}><Text maxFontSizeMultiplier={1.2} style={s.pillText}>{t('Shop')}</Text></View>
         </Pressable>
+        <OurGames look={s.more} onTap={() => play('tap')} />
         <Pressable accessibilityRole="button" accessibilityLabel={t('Language') + ': ' + spoken} onPress={() => setAsking(true)} style={[s.item, s.langs, narrow && s.slim]}>
           <Text maxFontSizeMultiplier={1.3} style={[s.itemText, s.on]}>{spoken} ▾</Text>
         </Pressable>
@@ -110,9 +113,11 @@ const s = StyleSheet.create({
   fill: { flex: 1 },
   dim: { opacity: 0.75 },
   page: { flexGrow: 1, maxWidth: 520, width: '100%', alignSelf: 'center', paddingBottom: 10 },
-  bar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: 10 },
+  bar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 10 },
   langs: { backgroundColor: 'rgba(10,12,50,0.55)', borderRadius: 14 },
   item: { minHeight: 44, paddingHorizontal: 10, justifyContent: 'center' },
+  more: { width: 44, height: 44 },
+  gives: { flexShrink: 1 },
   slim: { paddingHorizontal: 6 },
   itemText: { fontSize: 15, color: U.haze },
   pill: { backgroundColor: U.lamp, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 3 },

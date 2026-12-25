@@ -2006,4 +2006,9 @@ export const ID: Record<string, string> = {
   'Your free look: {name}': 'Tampilan gratismu: {name}',
   'Every ending and every daily round counts.': 'Setiap akhir cerita dan setiap ronde harian dihitung.',
   'So close to a new rank': 'Sedikit lagi naik pangkat',
+  'More games': 'Game lainnya',
+  'Get': 'Dapatkan',
+  'Be the cat. Knock it all down.': 'Jadilah kucing. Jatuhkan semuanya.',
+  'Shake a wet dog. Ruin a room.': 'Goyang anjing basah. Kacaukan ruangan.',
+  'A greedy raccoon and a lot of snacks.': 'Rakun rakus dan banyak camilan.',
 };

@@ -2006,4 +2006,9 @@ export const JA: Record<string, string> = {
   'Your free look: {name}': '無料の見た目:{name}',
   'Every ending and every daily round counts.': 'エンディングも毎日の挑戦も、すべて数に入ります。',
   'So close to a new rank': '新しいランクまであと少し',
+  'More games': 'ほかのゲーム',
+  'Get': '入手',
+  'Be the cat. Knock it all down.': '猫になって、ぜんぶ落とそう。',
+  'Shake a wet dog. Ruin a room.': 'ぬれた犬をブルブル。部屋を台無しに。',
+  'A greedy raccoon and a lot of snacks.': '食いしん坊のアライグマと山ほどのおやつ。',
 };

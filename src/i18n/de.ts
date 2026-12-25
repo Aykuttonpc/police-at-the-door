@@ -2006,4 +2006,9 @@ export const DE: Record<string, string> = {
   'Your free look: {name}': 'Dein Gratis-Look: {name}',
   'Every ending and every daily round counts.': 'Jedes Ende und jede tägliche Runde zählt.',
   'So close to a new rank': 'Fast ein neuer Rang',
+  'More games': 'Mehr Spiele',
+  'Get': 'Holen',
+  'Be the cat. Knock it all down.': 'Sei die Katze. Wirf alles runter.',
+  'Shake a wet dog. Ruin a room.': 'Schüttle den nassen Hund. Ruiniere das Zimmer.',
+  'A greedy raccoon and a lot of snacks.': 'Ein gieriger Waschbär und jede Menge Snacks.',
 };

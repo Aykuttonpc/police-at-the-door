@@ -1,6 +1,7 @@
+import { brag } from '../ui/OurGames';
 import { Press as Pressable, Enter, Fill } from '../ui/motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useBack } from '../ui/back';
 import { Text } from '../ui/Text';
 import { CASES } from '../cases';
@@ -272,7 +273,7 @@ function Result({ rounds, onAgain, onHome }: { rounds: Round[][]; onAgain: () =>
   const count = (n: number, outcome: Round['outcome']) => rounds[n].filter((r) => r.outcome === outcome).length;
   const line = (n: number) => `${t('Suspicion {n}%', { n: suspicion(rounds[n]) })}. ${t('Lies that worked: {n}. Lies that didn’t: {k}.', { n: count(n, 'fooled'), k: count(n, 'caught') })}`;
   const share = () => {
-    Share.share({ message: [t('Police at the door'), title, ...[0, 1].map((n) => `${player(n)}: ${line(n)}`)].join('\n') }).catch(() => {});
+    brag([t('Police at the door'), title, ...[0, 1].map((n) => `${player(n)}: ${line(n)}`)].join('\n'));
   };
   return (
     <ScrollView contentContainerStyle={[s.page, s.middle]}>

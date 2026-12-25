@@ -2006,4 +2006,9 @@ export const IT: Record<string, string> = {
   'Your free look: {name}': 'Il tuo look gratis: {name}',
   'Every ending and every daily round counts.': 'Ogni finale e ogni sfida del giorno contano.',
   'So close to a new rank': 'A un passo dal nuovo grado',
+  'More games': 'Altri giochi',
+  'Get': 'Ottieni',
+  'Be the cat. Knock it all down.': 'Sei il gatto. Butta giù tutto.',
+  'Shake a wet dog. Ruin a room.': 'Scuoti il cane bagnato. Rovina la stanza.',
+  'A greedy raccoon and a lot of snacks.': 'Un procione goloso e un sacco di snack.',
 };

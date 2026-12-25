@@ -2006,4 +2006,9 @@ export const NL: Record<string, string> = {
   'Your free look: {name}': 'Je gratis look: {name}',
   'Every ending and every daily round counts.': 'Elk einde en elke dagelijkse ronde telt.',
   'So close to a new rank': 'Bijna een nieuwe rang',
+  'More games': 'Meer games',
+  'Get': 'Download',
+  'Be the cat. Knock it all down.': 'Wees de kat. Gooi alles om.',
+  'Shake a wet dog. Ruin a room.': 'Schud de natte hond. Verpest de kamer.',
+  'A greedy raccoon and a lot of snacks.': 'Een gulzige wasbeer en heel veel snacks.',
 };

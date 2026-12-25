@@ -2006,4 +2006,9 @@ export const RU: Record<string, string> = {
   'Your free look: {name}': 'Твой бесплатный образ: {name}',
   'Every ending and every daily round counts.': 'Считается каждая концовка и каждый ежедневный раунд.',
   'So close to a new rank': 'До нового ранга чуть-чуть',
+  'More games': 'Другие игры',
+  'Get': 'Скачать',
+  'Be the cat. Knock it all down.': 'Стань котом. Урони всё.',
+  'Shake a wet dog. Ruin a room.': 'Отряхни мокрого пса. Испорти комнату.',
+  'A greedy raccoon and a lot of snacks.': 'Жадный енот и гора вкусняшек.',
 };

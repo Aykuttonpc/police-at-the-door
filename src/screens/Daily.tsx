@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
-import { ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { CASES } from '../cases';
 import { itemOf } from '../game/duel';
 import { newPhone, newTalk, openQuestion } from '../game/engine';
 import { setCase, t } from '../i18n';
+import { brag } from '../ui/OurGames';
 import { useBack } from '../ui/back';
 import { buzz } from '../ui/buzz';
 import { DoorScene } from '../ui/Art';
@@ -94,7 +95,7 @@ function Score({ daily, gift, nudge, onNudge, onHome }: Omit<Props, 'played' | '
   const { width, height } = useWindowDimensions();
   const share = () => {
     const line = daily.marks.map((x) => (x ? '🟩' : '🟥')).join('');
-    Share.share({ message: `${t('Police at the door')}\n${line}\n${t('I caught {n} of {all} lies today. Can you do better?', { all: LIES, n })}` }).catch(() => {});
+    brag(`${t('Police at the door')}\n${line}\n${t('I caught {n} of {all} lies today. Can you do better?', { all: LIES, n })}`);
   };
   return (
     <View style={s.fill}>

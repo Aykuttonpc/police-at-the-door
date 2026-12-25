@@ -36,6 +36,7 @@ import { Enter } from './src/ui/motion';
 import { useBack } from './src/ui/back';
 import { buzz } from './src/ui/buzz';
 import { Crash } from './src/ui/Crash';
+import { goodMoment } from './src/ui/review';
 import { music, play, setSound, startSound } from './src/ui/sound';
 import { U } from './src/ui/theme';
 
@@ -258,6 +259,7 @@ function Game() {
     AsyncStorage.setItem(storeKey(of.id), next.join(',')).catch(() => {});
     play(of.file!.endings[ending].bad ? 'ending_bad' : 'ending_good');
     setScreen('end');
+    if (!of.file!.endings[ending].bad) goodMoment(() => !run.current);
   };
 
   return (
